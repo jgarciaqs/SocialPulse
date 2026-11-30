@@ -1,0 +1,25 @@
+{
+  "tarea": "3.4.2",
+  "modelo": "cardiffnlp/twitter-xlm-roberta-base-sentiment",
+  "revision_pedida": "main",
+  "revision_commit": "f2f1202b1bdeb07342385c3f807f9c07cd8f5cf8",
+  "clases": {
+    "0": "negativo",
+    "1": "neutro",
+    "2": "positivo"
+  },
+  "regla": "clase con mayor probabilidad (softmax)",
+  "max_length_tokens": 256,
+  "lote": 32,
+  "score": "p_positivo - p_negativo",
+  "n_resenas": 15874,
+  "entrada": "dataset\\datos.csv",
+  "sha256_entrada": "5adbe8cf4a346e3173a7ef464f1985de8155b46a1e7240502b39127bade82c4f",
+  "salida": "dataset\\sentimiento.csv",
+  "sha256_salida": "2b3d090b92b2ef43d0437bcc1e92ed2f6a303264570b50f10147b12cdfeec1cf",
+  "fecha": "2026-11-28T21:19:51",
+  "segundos": 322,
+  "python": "3.15.2",
+  "torch": "2.15.0+cpu",
+  "transformers": "5.24.1"
+}
