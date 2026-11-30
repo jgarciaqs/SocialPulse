@@ -1,0 +1,87 @@
+{
+  "version_datos": "steam_v2_2026-11-28",
+  "semilla": 42,
+  "periodo": [
+    "2023-01-01",
+    "2024-12-31"
+  ],
+  "registros_final": 15874,
+  "rango_fechas": [
+    "2023-01-01",
+    "2024-12-04"
+  ],
+  "por_idioma": {
+    "es": 7874,
+    "en": 8000
+  },
+  "por_juego": {
+    "Hogwarts Legacy": {
+      "tipo": "RPG / mundo abierto",
+      "disponibles_es": 7974,
+      "seleccionadas_es": 1000,
+      "disponibles_en": 104646,
+      "seleccionadas_en": 1000
+    },
+    "HELLDIVERS™ 2": {
+      "tipo": "Shooter cooperativo",
+      "disponibles_es": 5828,
+      "seleccionadas_es": 1000,
+      "disponibles_en": 175379,
+      "seleccionadas_en": 1000
+    },
+    "Resident Evil 4": {
+      "tipo": "Terror / supervivencia",
+      "disponibles_es": 5377,
+      "seleccionadas_es": 1000,
+      "disponibles_en": 23930,
+      "seleccionadas_en": 1000
+    },
+    "EA SPORTS FC™ 24": {
+      "tipo": "Deportes",
+      "disponibles_es": 4618,
+      "seleccionadas_es": 1000,
+      "disponibles_en": 17628,
+      "seleccionadas_en": 1000
+    },
+    "Stumble Guys": {
+      "tipo": "Multijugador / party",
+      "disponibles_es": 3533,
+      "seleccionadas_es": 1000,
+      "disponibles_en": 7023,
+      "seleccionadas_en": 1000
+    },
+    "Lethal Company": {
+      "tipo": "Indie / terror cooperativo",
+      "disponibles_es": 2427,
+      "seleccionadas_es": 1000,
+      "disponibles_en": 45946,
+      "seleccionadas_en": 1000
+    },
+    "Satisfactory": {
+      "tipo": "Simulación / automatización",
+      "disponibles_es": 1504,
+      "seleccionadas_es": 1000,
+      "disponibles_en": 36770,
+      "seleccionadas_en": 1000
+    },
+    "Age of Empires IV: Anniversary Edition": {
+      "tipo": "Estrategia (RTS)",
+      "disponibles_es": 874,
+      "seleccionadas_es": 874,
+      "disponibles_en": 7185,
+      "seleccionadas_en": 1000
+    }
+  },
+  "pct_recomendadas": 81.9,
+  "pct_no_recomendadas": 18.1,
+  "longitud_media_palabras": 40.3,
+  "transformaciones": {
+    "1_leidas": 1286968,
+    "3_descartadas_fuera_de_periodo": 157244,
+    "4_descartadas_texto_vacio": 5634,
+    "5_descartadas_duplicadas": 51388,
+    "6_descartadas_idioma_no_es_en": 622060,
+    "7_no_seleccionadas_muestreo": 434768
+  },
+  "sha256_datos_csv": "5adbe8cf4a346e3173a7ef464f1985de8155b46a1e7240502b39127bade82c4f"
+}
