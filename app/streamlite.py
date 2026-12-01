@@ -1,4 +1,3 @@
-
 # TENGO QUE DOCUMENTARLO !!!
 # PARA PROBARLO PON EN LA TERMINAL: python -m streamlit run app/streamlite.py (DESDE LA RAIZ DEL PROYECTO)
 #                                   Y CLICA ENTER PARA QUE SE ABRA EL NAVEGADOR (NO HACE FALTA QUE PONGAS TU CORREO)
@@ -7,6 +6,7 @@
 
 import streamlit as st
 import pandas as pd
+import json
 # Importamos tu función de filtrado
 import sys
 import os
@@ -18,19 +18,113 @@ st.set_page_config(page_title="SocialPulse - Filtros", layout="wide")
 st.title("SocialPulse: Análisis de Tendencias Culturales")
 st.markdown("Usa la barra lateral para filtrar el corpus de reseñas.")
 
-# --- FUNCIÓN PARA CARGAR Y UNIR DATOS (Se guarda en caché para que vaya rápido) ---
+# Tarea 3.2.1 - Carga de archivos CSV y JSON
+
+# Funcion que permite cargar archivos de distintos formatos
+def cargar_archivo(ruta):
+
+    # Obtenemos la extension del archivo
+    extension = os.path.splitext(ruta)[1].lower()
+
+    # Si el archivo es CSV, lo leemos con Pandas
+    if extension == ".csv":
+        datos = pd.read_csv(ruta, encoding="utf-8")
+
+    # Si el archivo es JSON, lo leemos con la libreria json
+    elif extension == ".json":
+        with open(ruta, "r", encoding="utf-8") as archivo:
+            datos = json.load(archivo)
+
+    # Si el formato no es compatible, mostramos un error
+    else:
+        raise ValueError("Formato de archivo no compatible")
+
+    # Devolvemos los datos que hemos leido
+    return datos
+
+# Cargamos los datos y los guardamos en cache para
+# no tener que leer los archivos cada vez que cambia un filtro
 @st.cache_data
 def cargar_datos():
-    df_datos = pd.read_csv("dataset/datos.csv", encoding="utf-8")
-    df_sent = pd.read_csv("dataset/sentimiento.csv", encoding="utf-8")
-    
-    # Unimos igual que en el script
-    cols_sent = ["id", "p_negativo", "p_neutro", "p_positivo", "sentimiento", "score"]
-    df = pd.merge(df_datos, df_sent[cols_sent], on="id", how="inner")
-    df['fecha'] = pd.to_datetime(df['fecha']) # Asegurar formato de fecha
+
+    # Cargamos los dos CSV utilizando nuestra funcion
+    df_datos = cargar_archivo("dataset/datos.csv")
+    df_sent = cargar_archivo("dataset/sentimiento.csv")
+
+    # Seleccionamos las columnas del sentimiento que necesitamos
+    cols_sent = [
+        "id",
+        "p_negativo",
+        "p_neutro",
+        "p_positivo",
+        "sentimiento",
+        "score"
+    ]
+
+    # Tarea 3.4.1 - Comprobaciones de la integracion
+
+    # Comprobamos que no hay identificadores repetidos
+    # en ninguno de los dos archivos
+    if df_datos["id"].duplicated().any():
+        raise ValueError("Hay identificadores repetidos en datos.csv")
+
+    if df_sent["id"].duplicated().any():
+        raise ValueError("Hay identificadores repetidos en sentimiento.csv")
+
+    # Unimos los dos archivos utilizando el identificador
+    # de cada reseña como campo comun
+    df = pd.merge(
+        df_datos,
+        df_sent[cols_sent],
+        on="id",
+        how="inner"
+    )
+
+    # Comprobamos que no se han perdido reseñas al unir los datos
+    if len(df) != len(df_datos):
+        raise ValueError("Hay reseñas sin asociar en el archivo de sentimiento")
+
+    # Comprobamos que todas las reseñas tienen sentimiento
+    if df["sentimiento"].isna().any():
+        raise ValueError("Hay reseñas sin sentimiento asignado")
+
+    # Comprobamos que los sentimientos son validos
+    sentimientos_validos = ["positivo", "negativo", "neutro"]
+
+    if not df["sentimiento"].isin(sentimientos_validos).all():
+        raise ValueError("Hay sentimientos que no son validos")
+
+    # Convertimos la columna fecha al formato de fecha de Pandas
+    df["fecha"] = pd.to_datetime(df["fecha"])
+
+    # Devolvemos todas las reseñas con su sentimiento asociado
     return df
 
 df_original = cargar_datos()
+
+# Cargamos las estadisticas del dataset
+estadisticas = cargar_archivo("dataset/estadisticas.json")
+
+# Cargamos la informacion del analisis de sentimiento
+metadatos = cargar_archivo("dataset/sentimiento_metadatos.json")
+
+# Creamos un apartado desplegable para consultar
+# la informacion de los archivos JSON
+with st.expander("Informacion del dataset"):
+
+    # Mostramos las estadisticas del corpus
+    st.subheader("Estadisticas del dataset")
+    st.json(estadisticas)
+
+    # Mostramos los datos del modelo de sentimiento
+    st.subheader("Metadatos del analisis de sentimiento")
+    st.json(metadatos)
+
+# Mostramos el numero de reseñas cargadas correctamente
+st.success(
+    f"Dataset cargado correctamente: "
+    f"{len(df_original)} reseñas con sentimiento asociado."
+)
 
 # --- BARRA LATERAL DE FILTROS (Tarea 3.3.3) ---
 st.sidebar.header("Parámetros de Filtrado")
@@ -90,5 +184,382 @@ if len(rango_fechas) == 2:
         # (Opcional) Aquí podrías añadir un gráfico rápido para ver que funciona
         st.subheader("Distribución de sentimiento de lo filtrado")
         st.bar_chart(df_filtrado['sentimiento'].value_counts())
+        
+        # Tarea 3.4.3 - Volumen de publicaciones por periodo
+
+        # Mostramos el titulo de este apartado
+        st.subheader("Volumen de publicaciones por periodo")
+
+        # Creamos un desplegable para que el usuario pueda
+        # elegir como quiere agrupar las publicaciones
+        # index=2 selecciona Mensual por defecto
+        periodo = st.selectbox(
+            "Selecciona el periodo",
+            ["Diario", "Semanal", "Mensual"],
+            index=2
+        )
+
+        # Dependiendo del periodo elegido, asignamos
+        # una frecuencia distinta para agrupar las fechas
+        if periodo == "Diario":
+            frecuencia = "D"  # Agrupamos por dias
+
+        elif periodo == "Semanal":
+            frecuencia = "W"  # Agrupamos por semanas
+
+        else:
+            frecuencia = "MS"  # Agrupamos por meses
+
+        # Utilizamos los datos que ya han sido filtrados
+        # por fecha, idioma, juego y palabras clave
+        # resample agrupa los datos utilizando la columna fecha
+        # size cuenta cuantas reseñas hay en cada periodo
+        volumen = df_filtrado.resample(
+            frecuencia, on="fecha"
+        ).size()
+
+        # Mostramos un grafico de lineas con el numero
+        # de publicaciones que hay en cada periodo
+        st.line_chart(volumen)
+
+        # Sumamos las publicaciones de todos los periodos
+        # y mostramos el total como un numero entero
+        st.write("Total de publicaciones:", int(volumen.sum()))
     else:
         st.warning("No hay resultados con esos filtros. Prueba a quitar alguna palabra clave o ampliar las fechas.")
+
+# Tarea 3.5.2 - Parametrizar las 4 variables metodologicas
+
+# Separamos el apartado de escenarios del resto de la aplicacion
+st.divider()
+st.header("Análisis de escenarios")
+
+st.write("Modifica los parámetros para crear un escenario de análisis.")
+
+# VARIABLE 1 - Ventana temporal
+
+# Permitimos seleccionar las fechas del escenario
+fechas_escenario = st.date_input(
+    "Ventana temporal del escenario",
+    [min_date, max_date],
+    min_value=min_date,
+    max_value=max_date,
+    key="fechas_escenario"
+)
+
+# VARIABLE 2 - Palabras clave
+
+# El usuario introduce las palabras que quiere buscar
+palabras_escenario = st.text_input(
+    "Palabras clave del escenario",
+    key="palabras_escenario"
+)
+
+# VARIABLE 3 - Tamaño de muestra
+
+# Permitimos seleccionar el numero de reseñas que queremos analizar
+tamano_muestra = st.number_input(
+    "Tamaño de la muestra",
+    min_value=1,
+    max_value=len(df_original),
+    value=len(df_original),
+    step=100
+)
+
+# Utilizamos una semilla fija para poder repetir los resultados
+semilla = 42
+
+# VARIABLE 4 - Umbral de sentimiento
+
+# El usuario selecciona la confianza minima que debe
+# tener el modelo para aceptar un sentimiento
+umbral = st.slider(
+    "Umbral de confianza del sentimiento",
+    min_value=0.0,
+    max_value=1.0,
+    value=0.0,
+    step=0.05
+)
+
+# Mostramos el umbral en porcentaje para entenderlo mejor
+st.write("Confianza mínima:", round(umbral * 100), "%")
+
+# Comprobamos que se han seleccionado las dos fechas
+if len(fechas_escenario) == 2:
+
+    # Hacemos una copia para no modificar los datos originales
+    df_escenario = df_original.copy()
+
+    # Aplicamos la ventana temporal seleccionada
+    df_escenario = df_escenario[
+        (df_escenario["fecha"].dt.date >= fechas_escenario[0]) &
+        (df_escenario["fecha"].dt.date <= fechas_escenario[1])
+    ]
+
+    # Separamos las palabras clave introducidas por comas
+    palabras = palabras_escenario.split(",")
+
+    # Creamos una variable para guardar las reseñas que coinciden
+    coincidencias = pd.Series(False, index=df_escenario.index)
+
+    hay_palabras = False
+
+    # Recorremos todas las palabras introducidas
+    for palabra in palabras:
+
+        # Eliminamos los espacios sobrantes
+        palabra = palabra.strip()
+
+        # Comprobamos que la palabra no esta vacia
+        if palabra != "":
+            hay_palabras = True
+
+            # Buscamos las reseñas que contienen la palabra
+            coincidencias = coincidencias | df_escenario[
+                "texto"
+            ].str.contains(
+                palabra,
+                case=False,
+                na=False,
+                regex=False
+            )
+
+    # Aplicamos el filtro si se han introducido palabras
+    if hay_palabras:
+        df_escenario = df_escenario[coincidencias]
+
+    # Seleccionamos una muestra aleatoria si hay suficientes reseñas
+    if len(df_escenario) > tamano_muestra:
+        df_escenario = df_escenario.sample(
+            n=tamano_muestra,
+            random_state=semilla
+        )
+
+    # Obtenemos la probabilidad mas alta de cada reseña
+    # entre negativo, neutro y positivo
+    confianza = df_escenario[
+        ["p_negativo", "p_neutro", "p_positivo"]
+    ].max(axis=1)
+
+    # Conservamos las reseñas que superan o igualan el umbral
+    df_escenario = df_escenario[confianza >= umbral]
+
+    # Mostramos el resultado de aplicar los cuatro parametros
+    st.subheader("Resultado del escenario")
+
+    st.write("Reseñas originales:", len(df_original))
+    st.write("Reseñas del escenario:", len(df_escenario))
+
+    # Comprobamos si quedan reseñas despues del filtrado
+    if len(df_escenario) > 0:
+
+        # Mostramos las primeras 10 reseñas del escenario
+        st.dataframe(
+            df_escenario[
+                ["id", "fecha", "fuente", "texto", "sentimiento"]
+            ].head(10)
+        )
+
+    else:
+        st.warning("No hay reseñas con estos parámetros.")
+
+else:
+    st.warning("Selecciona una fecha de inicio y de fin.")
+
+# Tarea 3.5.3 - Tabla y graficos comparativos
+# Autor: Eduardo Casillas Davila
+
+# Funcion que calcula los resultados de un escenario
+def calcular_resultados(df):
+
+    # Obtenemos el numero total de reseñas
+    total = len(df)
+
+    # Contamos las reseñas de cada tipo de sentimiento
+    negativos = len(df[df["sentimiento"] == "negativo"])
+    neutros = len(df[df["sentimiento"] == "neutro"])
+    positivos = len(df[df["sentimiento"] == "positivo"])
+
+    # Calculamos los porcentajes de cada sentimiento
+    porcentaje_negativo = negativos / total * 100
+    porcentaje_neutro = neutros / total * 100
+    porcentaje_positivo = positivos / total * 100
+
+    # Guardamos los resultados en un diccionario
+    resultados = {
+        "Reseñas": total,
+        "Negativo (%)": round(porcentaje_negativo, 2),
+        "Neutro (%)": round(porcentaje_neutro, 2),
+        "Positivo (%)": round(porcentaje_positivo, 2)
+    }
+
+    # Devolvemos los resultados calculados
+    return resultados
+
+# Creamos un diccionario para almacenar los escenarios
+# session_state permite conservarlos aunque cambien los filtros
+if "escenarios" not in st.session_state:
+
+    st.session_state["escenarios"] = {}
+
+    # El escenario base utiliza todas las reseñas originales
+    escenario_base = calcular_resultados(df_original)
+
+    # Guardamos tambien los parametros utilizados
+    escenario_base["Fecha inicio"] = str(min_date)
+    escenario_base["Fecha fin"] = str(max_date)
+    escenario_base["Palabras clave"] = ""
+    escenario_base["Tamaño muestra"] = len(df_original)
+    escenario_base["Semilla"] = 42
+    escenario_base["Umbral"] = 0.0
+    escenario_base["Versión datos"] = estadisticas["version_datos"]
+
+    # Guardamos el escenario base
+    st.session_state["escenarios"]["Base"] = escenario_base
+
+# Apartado para guardar y comparar escenarios
+st.divider()
+st.header("Comparación de escenarios")
+
+# Pedimos al usuario un nombre para el escenario
+nombre_escenario = st.text_input(
+    "Nombre del escenario",
+    placeholder="Ejemplo: Muestra 1000"
+)
+
+# Creamos un boton para guardar el escenario actual
+if st.button("Guardar escenario"):
+
+    # Eliminamos los espacios sobrantes del nombre
+    nombre = nombre_escenario.strip()
+
+    # Comprobamos que el usuario ha escrito un nombre
+    if nombre == "":
+        st.warning("Introduce un nombre para el escenario.")
+
+    # Comprobamos que el nombre no esta repetido
+    elif nombre in st.session_state["escenarios"]:
+        st.warning("Ya existe un escenario con ese nombre.")
+
+    # Comprobamos que las fechas son correctas
+    elif len(fechas_escenario) != 2:
+        st.warning("Selecciona las dos fechas.")
+
+    # Comprobamos que el escenario contiene reseñas
+    elif len(df_escenario) == 0:
+        st.warning("No se puede guardar un escenario sin reseñas.")
+
+    else:
+
+        # Calculamos los resultados del escenario actual
+        resultados = calcular_resultados(df_escenario)
+
+        # Guardamos los parametros utilizados
+        resultados["Fecha inicio"] = str(fechas_escenario[0])
+        resultados["Fecha fin"] = str(fechas_escenario[1])
+        resultados["Palabras clave"] = palabras_escenario
+        resultados["Tamaño muestra"] = tamano_muestra
+        resultados["Semilla"] = semilla
+        resultados["Umbral"] = umbral
+        resultados["Versión datos"] = estadisticas["version_datos"]
+
+        # Guardamos el escenario con el nombre elegido
+        st.session_state["escenarios"][nombre] = resultados
+
+        st.success("Escenario guardado correctamente.")
+
+# Convertimos el diccionario de escenarios en una tabla
+tabla_escenarios = pd.DataFrame.from_dict(
+    st.session_state["escenarios"],
+    orient="index"
+)
+
+# Ponemos nombre a la columna que identifica cada escenario
+tabla_escenarios.index.name = "Escenario"
+
+# Mostramos cuantos escenarios tenemos guardados
+st.write("Escenarios guardados:", len(tabla_escenarios))
+
+# Mostramos la tabla de resultados
+st.subheader("Tabla comparativa de resultados")
+
+st.dataframe(
+    tabla_escenarios[
+        [
+            "Reseñas",
+            "Negativo (%)",
+            "Neutro (%)",
+            "Positivo (%)"
+        ]
+    ]
+)
+
+# Mostramos los parametros utilizados en cada escenario
+with st.expander("Configuración de los escenarios"):
+
+    st.dataframe(
+        tabla_escenarios[
+            [
+                "Fecha inicio",
+                "Fecha fin",
+                "Palabras clave",
+                "Tamaño muestra",
+                "Semilla",
+                "Umbral",
+                "Versión datos"
+            ]
+        ]
+    )
+
+# Mostramos el primer grafico comparativo
+st.subheader("Comparación del sentimiento")
+
+# Seleccionamos las columnas de porcentajes
+datos_sentimiento = tabla_escenarios[
+    [
+        "Negativo (%)",
+        "Neutro (%)",
+        "Positivo (%)"
+    ]
+]
+
+# Dibujamos un grafico de barras con los sentimientos
+st.bar_chart(
+    datos_sentimiento,
+    color=["#ef4444", "#9ca3af", "#2563eb"]
+)
+
+# Mostramos el segundo grafico comparativo
+st.subheader("Comparación del número de publicaciones")
+
+# Dibujamos el numero de reseñas de cada escenario
+st.bar_chart(tabla_escenarios["Reseñas"])
+
+# Creamos una lista para los escenarios que se pueden eliminar
+escenarios_eliminables = []
+
+# Recorremos todos los escenarios guardados
+for nombre in st.session_state["escenarios"]:
+
+    # No permitimos eliminar el escenario base
+    if nombre != "Base":
+        escenarios_eliminables.append(nombre)
+
+# Comprobamos que existe algun escenario para eliminar
+if len(escenarios_eliminables) > 0:
+
+    # Permitimos seleccionar el escenario que queremos eliminar
+    escenario_eliminar = st.selectbox(
+        "Selecciona un escenario para eliminar",
+        escenarios_eliminables
+    )
+
+    # Creamos el boton para eliminar el escenario
+    if st.button("Eliminar escenario"):
+
+        # Eliminamos el escenario del diccionario
+        del st.session_state["escenarios"][escenario_eliminar]
+
+        # Volvemos a ejecutar la aplicacion para actualizar
+        # las tablas y los graficos
+        st.rerun()
