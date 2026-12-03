@@ -182,6 +182,12 @@ Los escenarios se conservan durante la sesión de Streamlit, pero no se guardan 
 
 | Actividad | Comprobación | Resultado |
 |---|---|---|
+| 3.1.1 | Configuración del repositorio y ejecución de requirements | Correcto |
+| 3.1.2	| Arranque del esqueleto de Streamlit |	Correcto |
+| 3.3.1	| Filtro por rango de fechas (validación de fechas descartadas fuera del intervalo) | Correcto |
+| 3.3.2	| Filtros combinados (idioma, fuente y palabras clave) sobre el corpus | Correcto |
+| 3.3.3	| Integración en Streamlit (la tabla y el gráfico reaccionan a los widgets) | Interfaz dinámica |
+| 3.3 (General) | Ejecución del script automatizado | 1240 registros generados |
 | 3.2.1 | Carga de archivos CSV y JSON | Correcto |
 | 3.4.1 | Unión de reseñas y sentimientos | 15.874 reseñas |
 | 3.4.3 | Generación del gráfico mensual | Correcto |
