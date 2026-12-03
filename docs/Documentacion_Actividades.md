@@ -1,6 +1,7 @@
 # SocialPulse - Documentación de actividades
 
 Autor: Eduardo Casillas Dávila  
+Colaboradores: Javier García Arias
 Equipo: 4  
 Fecha: 01/12/2026
 
