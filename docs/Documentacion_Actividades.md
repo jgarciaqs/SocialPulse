@@ -1,7 +1,7 @@
 # SocialPulse - Documentación de actividades
 
 Autor: Eduardo Casillas Dávila  
-Colaboradores: Javier García Arias
+Colaboradores: Javier García Arias, Marcos Arroyo González de la Aleja
 Equipo: 4  
 Fecha: 01/12/2026
 
@@ -37,7 +37,7 @@ Se ha definido una estructura de carpetas modular para separar responsabilidades
 
 - `docs/`: Documentación del proyecto.
 
-Para la gestión de dependencias y asegurar la reproducibilidad del entorno, se ha creado un archivo requirements.txt. Este archivo incluye las librerías esenciales del ecosistema Python que utiliza el proyecto (como pandas, streamlit, matplotlib, y las necesarias para el análisis de sentimiento). Además, se ha implementado un archivo .gitignore para evitar subir al repositorio archivos temporales o resultados generados localmente.
+Para la gestión de dependencias y asegurar la reproducibilidad del entorno, se ha creado un archivo requirements.txt (ver actividad 3.1.3). Este archivo incluye las librerías esenciales del ecosistema Python que utiliza el proyecto (como pandas, streamlit, matplotlib, y las necesarias para el análisis de sentimiento). Además, se ha implementado un archivo .gitignore para evitar subir al repositorio archivos temporales o resultados generados localmente.
 
 ### Actividad 3.1.2
 
@@ -46,6 +46,50 @@ Se ha desarrollado el esqueleto inicial del frontend en el archivo app/streamlit
 Se ha configurado la página mediante `st.set_page_config()` (estableciendo título y diseño amplio) y se ha creado una barra lateral de navegación (`st.sidebar`). Esta estructura permitirá albergar los diferentes módulos del sistema (importación, filtrado, análisis de sensibilidad e indicadores) a medida que se vayan integrando.
 
 Al ejecutar la aplicación con el comando `python -m streamlit run app/streamlite.py`, se ha comprobado que el servidor local arranca correctamente y renderiza la interfaz base en el navegador, mostrando el título del proyecto y el menú de navegación listo para recibir los componentes interactivos.
+
+### Actividad 3.1.3 - Selección de librerías
+
+**Responsable:** Marcos Arroyo González de la Aleja
+
+Se han seleccionado y documentado las librerías del proyecto. El criterio ha sido usar librerías de Python libres, muy extendidas y con buena documentación, que permitan construir el PMV en poco tiempo y que cualquier miembro del equipo pueda instalar con un solo comando. Todas las dependencias quedan fijadas, con su versión, en el archivo `requirements.txt` de la raíz del repositorio:
+
+```
+pip install -r requirements.txt
+python -m streamlit run app/streamlite.py
+```
+
+#### Librerías elegidas
+
+| Librería | Versión | Licencia | Uso en SocialPulse | Dónde se usa |
+|---|---|---|---|---|
+| Streamlit | 1.68.0 | Apache 2.0 | Interfaz web interactiva: barra lateral, filtros, tablas y gráficos (`st.bar_chart`, `st.line_chart`) | `app/streamlite.py` |
+| pandas | 3.1.1 | BSD-3 | Carga del CSV, filtrado por fecha, idioma, juego y palabras clave, agregación de volumen y cálculo de métricas | `app/streamlite.py`, `scripts/filtrado/filtrar.py`, `scripts/sentimiento/` |
+| NumPy | 2.5.5 | BSD-3 | Cálculo numérico, como dependencia de pandas, matplotlib y torch | Indirecto |
+| matplotlib | 3.11.2 | PSF/BSD | Gráfico estático de distribución del sentimiento exportado a `outputs/` | `scripts/sentimiento/grafico_sentimiento.py` |
+| transformers (Hugging Face) | 5.24.1 | Apache 2.0 | Carga del modelo de sentimiento y su tokenizador | `scripts/sentimiento/sentimiento.py` |
+| torch (PyTorch) | 2.15.0 | BSD-3 | Motor de inferencia del modelo de sentimiento (CPU) | `scripts/sentimiento/sentimiento.py` |
+| tokenizers, sentencepiece, protobuf | 0.23.3 · 0.2.3 · 7.36.2 | Apache 2.0 · Apache 2.0 · BSD-3 | Tokenización del modelo XLM-RoBERTa | Indirecto |
+| huggingface_hub | 2.5.0 | Apache 2.0 | Descarga del modelo en una revisión fija, para que el resultado sea reproducible | `scripts/sentimiento/sentimiento.py` |
+
+Además se usan módulos de la librería estándar de Python, que no requieren instalación: `json` (importación de archivos JSON), `datetime` (rangos de fechas), `io`, `zipfile`, `csv`, `re`, `hashlib`, `random`, `argparse`, `collections`, `os` y `sys`.
+
+#### Modelo de sentimiento
+
+Para el análisis de sentimiento se usa el modelo preentrenado `cardiffnlp/twitter-xlm-roberta-base-sentiment`, que es multilingüe (el dataset tiene reseñas en español y en inglés) y clasifica en tres clases: positivo, neutro y negativo. Esta elección la hizo Ángel al preparar el corpus (actividad 3.4.2) y aquí se recoge su justificación dentro de la selección de librerías.
+
+#### Justificación frente a las alternativas
+
+- **Streamlit frente a Dash, Flask o Django.** Streamlit permite crear una interfaz con filtros y gráficos escribiendo solo Python, sin HTML, CSS ni JavaScript, y se actualiza sola al cambiar un filtro. Para un PMV de 7 semanas con 1 h diaria por persona es la opción más rápida. Dash da más control sobre el diseño, pero exige definir callbacks; Flask y Django exigirían construir el frontend a mano.
+- **pandas frente a Polars o CSV a mano.** Con 15.874 reseñas el rendimiento no es un problema y todo el equipo conoce pandas. Polars sería más rápido, pero añade una curva de aprendizaje que no compensa.
+- **Gráficos nativos de Streamlit y matplotlib frente a Plotly.** Los gráficos de la app usan las funciones nativas de Streamlit, que no necesitan otra dependencia. matplotlib se usa solo para exportar el gráfico de sentimiento como imagen. Plotly se deja como posible mejora si se necesitan gráficos más interactivos.
+- **Modelo Transformer frente a diccionarios de polaridad (VADER, TextBlob).** VADER y TextBlob funcionan sobre todo en inglés y fallan con el español y con la ironía típica de las reseñas de videojuegos. Un modelo multilingüe preentrenado trata los dos idiomas con el mismo criterio. A cambio es más pesado (torch), por lo que el sentimiento se calcula una vez por lotes con `scripts/sentimiento/` y la app solo lee el resultado (`dataset/sentimiento.csv`), sin cargar el modelo.
+
+#### Decisiones para la reproducibilidad
+
+- Versiones fijadas con `==` en `requirements.txt`, comprobadas juntas con Python 3.13.
+- El modelo de sentimiento se descarga en una revisión concreta y se guarda el commit en los metadatos de la salida.
+- Las versiones de sentimiento coinciden con `ejecutables/sentimiento/requirements.txt`, que se mantiene para el ejecutable `.bat` y `.ps1` de esa tarea.
+- Las dependencias pesadas (torch, transformers) solo hacen falta para recalcular el sentimiento. Para usar la app basta con streamlit, pandas y numpy.
 
 ### Actividad 3.1.4
 
