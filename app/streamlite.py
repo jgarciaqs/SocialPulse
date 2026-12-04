@@ -535,6 +535,105 @@ st.subheader("Comparación del número de publicaciones")
 # Dibujamos el numero de reseñas de cada escenario
 st.bar_chart(tabla_escenarios["Reseñas"])
 
+# Tarea 3.5.4 - Metrica de variacion y avisos de sesgo
+# Autor: Marcos Arroyo Gonzalez de la Aleja
+
+# Umbrales de los avisos (se pueden cambiar aqui)
+MINIMO_RESEÑAS = 100
+MAXIMA_VARIACION = 15
+
+# Columnas de sentimiento que comparamos con el escenario base
+columnas_sentimiento = ["Positivo (%)", "Neutro (%)", "Negativo (%)"]
+
+st.subheader("Variación respecto al escenario base")
+
+# Comprobamos que existe el escenario base y algun escenario mas
+if "Base" not in tabla_escenarios.index:
+    st.info("No existe el escenario Base, por lo que no se puede calcular la variación.")
+
+elif len(tabla_escenarios) == 1:
+    st.info("Guarda al menos un escenario además del Base para ver la variación.")
+
+else:
+
+    # Obtenemos los resultados del escenario base
+    base = tabla_escenarios.loc["Base"]
+
+    # Creamos un diccionario para guardar la variacion de cada escenario
+    variaciones = {}
+
+    # Recorremos todos los escenarios menos el base
+    for nombre in tabla_escenarios.index:
+
+        if nombre != "Base":
+
+            escenario = tabla_escenarios.loc[nombre]
+
+            # Variacion del numero de reseñas en porcentaje
+            delta_reseñas = (
+                (escenario["Reseñas"] - base["Reseñas"]) / base["Reseñas"] * 100
+            )
+
+            # Variacion de cada sentimiento en puntos porcentuales
+            variaciones[nombre] = {
+                "Δ Reseñas (%)": round(delta_reseñas, 1),
+                "Δ Positivo (pp)": round(escenario["Positivo (%)"] - base["Positivo (%)"], 1),
+                "Δ Neutro (pp)": round(escenario["Neutro (%)"] - base["Neutro (%)"], 1),
+                "Δ Negativo (pp)": round(escenario["Negativo (%)"] - base["Negativo (%)"], 1)
+            }
+
+    # Convertimos el diccionario en una tabla
+    tabla_variaciones = pd.DataFrame.from_dict(variaciones, orient="index")
+    tabla_variaciones.index.name = "Escenario"
+
+    st.dataframe(tabla_variaciones)
+
+# Mostramos los avisos de sesgo de cada escenario
+st.subheader("Avisos de sesgo")
+
+hay_avisos = False
+
+for nombre in tabla_escenarios.index:
+
+    escenario = tabla_escenarios.loc[nombre]
+
+    # Aviso si la muestra es demasiado pequeña
+    if escenario["Reseñas"] < MINIMO_RESEÑAS:
+        hay_avisos = True
+        st.warning(
+            f"{nombre}: solo tiene {escenario['Reseñas']} reseñas "
+            f"(menos de {MINIMO_RESEÑAS}). La muestra es pequeña y poco representativa."
+        )
+
+    # Aviso si algun sentimiento cambia mucho respecto al base
+    if nombre != "Base" and "Base" in tabla_escenarios.index:
+
+        base = tabla_escenarios.loc["Base"]
+
+        for columna in columnas_sentimiento:
+
+            diferencia = escenario[columna] - base[columna]
+
+            if abs(diferencia) > MAXIMA_VARIACION:
+                hay_avisos = True
+                sentimiento = columna.replace(" (%)", "")
+                st.warning(
+                    f"{nombre}: el sentimiento {sentimiento} varía {diferencia:+.1f} puntos "
+                    f"respecto al Base (más de {MAXIMA_VARIACION}). "
+                    "Puede deberse al filtro aplicado o a la muestra."
+                )
+
+if not hay_avisos:
+    st.write("No hay avisos de sesgo para los escenarios guardados.")
+
+# Aviso fijo sobre la representatividad de los datos
+st.info(
+    "Representatividad: el dataset contiene 15.874 reseñas de Steam en español e inglés "
+    "(2023–2024). No representa a todos los jugadores ni a otras plataformas. "
+    "El sentimiento lo asigna un modelo automático "
+    "(cardiffnlp/twitter-xlm-roberta-base-sentiment) que puede fallar con la ironía."
+)
+
 # Creamos una lista para los escenarios que se pueden eliminar
 escenarios_eliminables = []
 

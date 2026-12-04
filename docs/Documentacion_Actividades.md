@@ -223,6 +223,26 @@ También se ha añadido la opción de eliminar escenarios, excepto el escenario 
 
 Los escenarios se conservan durante la sesión de Streamlit, pero no se guardan de forma permanente.
 
+### Actividad 3.5.4 - Métrica de variación y avisos de sesgo
+
+**Responsable:** Marcos Arroyo González de la Aleja
+
+Se ha añadido, debajo de los gráficos comparativos, una tabla llamada "Variación respecto al escenario base". Para cada escenario guardado, excepto el base, se calcula:
+
+- Δ Reseñas (%): variación del número de reseñas respecto al base, en porcentaje.
+- Δ Positivo, Δ Neutro y Δ Negativo: diferencia entre el porcentaje del escenario y el del base, en puntos porcentuales (escenario − base).
+
+Los valores se redondean a un decimal. Si no existe el escenario base o solo está guardado el base, se muestra un mensaje explicándolo en lugar de la tabla.
+
+También se muestran avisos de sesgo (`st.warning`) para cada escenario cuando:
+
+- Tiene menos de 100 reseñas. Con una muestra tan pequeña, unas pocas reseñas cambian mucho los porcentajes, por lo que el resultado es poco representativo.
+- Alguna clase de sentimiento varía más de 15 puntos porcentuales respecto al base. Una diferencia tan grande suele deberse al filtro o a la muestra elegidos y no a un cambio real de opinión, por lo que conviene revisarla antes de sacar conclusiones.
+
+Los dos umbrales están definidos como constantes al principio de la sección (`MINIMO_RESEÑAS = 100` y `MAXIMA_VARIACION = 15`) para poder cambiarlos fácilmente.
+
+Por último, se muestra un aviso fijo de representatividad: el dataset contiene 15.874 reseñas de Steam en español e inglés (2023–2024), no representa a todos los jugadores ni a otras plataformas, y el sentimiento lo asigna un modelo automático (`cardiffnlp/twitter-xlm-roberta-base-sentiment`) que puede fallar con la ironía.
+
 ## Pruebas realizadas
 
 | Actividad | Comprobación | Resultado |
