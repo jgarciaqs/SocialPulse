@@ -242,7 +242,7 @@ Los escenarios se conservan durante la sesión de Streamlit, pero no se guardan 
 
 ## Ejecución de la aplicación
 
-Para ejecutar la aplicación hay que situarse en la carpeta raíz del proyecto, tener instaladas las dependencias necesarias (se creará un archivo para instalar todas las dependencias) y ejecutar el siguiente comando:
+Para ejecutar la aplicación hay que situarse en la carpeta raíz del proyecto, tener instaladas las dependencias necesarias y ejecutar el siguiente comando:
 
 `python -m streamlit run app/streamlite.py`
 
