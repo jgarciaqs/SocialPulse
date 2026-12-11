@@ -662,3 +662,258 @@ if len(escenarios_eliminables) > 0:
         # Volvemos a ejecutar la aplicacion para actualizar
         # las tablas y los graficos
         st.rerun()
+
+# Tarea 3.6.1 - Guardar configuracion en JSON
+st.divider()
+st.header("Reproducibilidad y exportación")
+
+# Mostramos los escenarios que tenemos guardados
+nombres_escenarios = list(st.session_state["escenarios"].keys())
+
+# Permitimos seleccionar el escenario que queremos exportar
+escenario_exportar = st.selectbox(
+    "Selecciona el escenario para exportar",
+    nombres_escenarios
+)
+
+# Obtenemos los datos del escenario seleccionado
+datos_escenario = st.session_state["escenarios"][escenario_exportar]
+
+# Creamos un diccionario con la configuracion del escenario
+configuracion = {
+    "nombre": escenario_exportar,
+    "fecha_inicio": datos_escenario["Fecha inicio"],
+    "fecha_fin": datos_escenario["Fecha fin"],
+    "palabras_clave": datos_escenario["Palabras clave"],
+    "tamano_muestra": datos_escenario["Tamaño muestra"],
+    "semilla": datos_escenario["Semilla"],
+    "umbral": datos_escenario["Umbral"],
+    "version_datos": datos_escenario["Versión datos"]
+}
+
+# Guardamos tambien los resultados originales para poder
+# comprobar posteriormente que obtenemos los mismos valores
+configuracion["resultados"] = {
+    "resenas": datos_escenario["Reseñas"],
+    "negativo": datos_escenario["Negativo (%)"],
+    "neutro": datos_escenario["Neutro (%)"],
+    "positivo": datos_escenario["Positivo (%)"]
+}
+
+# Convertimos el diccionario a formato JSON
+# indent=4 permite que el archivo sea facil de leer
+# ensure_ascii=False permite conservar las tildes
+configuracion_json = json.dumps(
+    configuracion,
+    indent=4,
+    ensure_ascii=False
+)
+
+# Creamos un apartado para consultar la configuracion
+with st.expander("Ver configuración del escenario"):
+    st.json(configuracion)
+
+# Creamos un boton para descargar el archivo JSON
+st.download_button(
+    label="Descargar configuración JSON",
+    data=configuracion_json,
+    file_name=escenario_exportar + ".json",
+    mime="application/json"
+)
+
+# Tarea 3.6.2 - Exportar resultados en CSV
+
+st.subheader("Exportación de resultados")
+
+# Seleccionamos las columnas de resultados que queremos exportar
+tabla_exportar = tabla_escenarios[
+    [
+        "Reseñas",
+        "Negativo (%)",
+        "Neutro (%)",
+        "Positivo (%)"
+    ]
+]
+
+# Convertimos la tabla de resultados a formato CSV
+# index=True permite incluir el nombre de cada escenario
+# sep=";" separa las columnas para poder abrirlo en Excel
+# decimal="," utiliza la coma para los numeros decimales
+resultados_csv = tabla_exportar.to_csv(
+    index=True,
+    sep=";",
+    decimal=","
+)
+
+# Creamos un boton para descargar los resultados
+# Utilizamos utf-8-sig para que Excel reconozca las tildes
+st.download_button(
+    label="Descargar resultados CSV",
+    data=resultados_csv.encode("utf-8-sig"),
+    file_name="resultados_escenarios.csv",
+    mime="text/csv"
+)
+
+# Tarea 3.6.3 - Recargar configuracion y verificar reproduccion
+
+# Funcion que reproduce un escenario a partir de su configuracion
+def reproducir_escenario(df, config):
+
+    # Hacemos una copia para no modificar los datos originales
+    df_reproducido = df.copy()
+
+    # Recuperamos las fechas guardadas en el JSON
+    fecha_inicio = pd.to_datetime(config["fecha_inicio"]).date()
+    fecha_fin = pd.to_datetime(config["fecha_fin"]).date()
+
+    # Aplicamos el filtro de fechas
+    df_reproducido = df_reproducido[
+        (df_reproducido["fecha"].dt.date >= fecha_inicio) &
+        (df_reproducido["fecha"].dt.date <= fecha_fin)
+    ]
+
+    # Recuperamos las palabras clave
+    palabras = config["palabras_clave"].split(",")
+
+    # Creamos una variable para guardar las coincidencias
+    coincidencias = pd.Series(False, index=df_reproducido.index)
+
+    hay_palabras = False
+
+    # Recorremos las palabras clave guardadas
+    for palabra in palabras:
+
+        palabra = palabra.strip()
+
+        if palabra != "":
+            hay_palabras = True
+
+            coincidencias = coincidencias | df_reproducido[
+                "texto"
+            ].str.contains(
+                palabra,
+                case=False,
+                na=False,
+                regex=False
+            )
+
+    # Aplicamos el filtro de palabras si es necesario
+    if hay_palabras:
+        df_reproducido = df_reproducido[coincidencias]
+
+    # Recuperamos el tamaño de muestra y la semilla
+    muestra = config["tamano_muestra"]
+    semilla_guardada = config["semilla"]
+
+    # Seleccionamos la misma muestra aleatoria
+    if len(df_reproducido) > muestra:
+
+        df_reproducido = df_reproducido.sample(
+            n=muestra,
+            random_state=semilla_guardada
+        )
+
+    # Calculamos la confianza de cada reseña
+    confianza = df_reproducido[
+        ["p_negativo", "p_neutro", "p_positivo"]
+    ].max(axis=1)
+
+    # Aplicamos el umbral guardado en el JSON
+    df_reproducido = df_reproducido[
+        confianza >= config["umbral"]
+    ]
+
+    # Devolvemos las reseñas del escenario reproducido
+    return df_reproducido
+
+# Apartado para cargar una configuracion guardada
+st.subheader("Recargar configuración")
+
+# Permitimos al usuario seleccionar un archivo JSON
+archivo_config = st.file_uploader(
+    "Selecciona un archivo de configuración",
+    type=["json"]
+)
+
+# Comprobamos que se ha seleccionado un archivo
+if archivo_config is not None:
+
+    try:
+
+        # Leemos la configuracion del archivo JSON
+        config_cargada = json.load(archivo_config)
+
+        # Mostramos la configuracion que hemos cargado
+        with st.expander("Configuración cargada"):
+            st.json(config_cargada)
+
+        # Comprobamos que la version del dataset es la misma
+        if config_cargada["version_datos"] != estadisticas["version_datos"]:
+
+            st.error(
+                "La versión del dataset no coincide "
+                "con la configuración guardada."
+            )
+
+        else:
+
+            # Creamos un boton para reproducir el escenario
+            if st.button("Reproducir escenario"):
+
+                # Ejecutamos el escenario con los parametros guardados
+                df_reproducido = reproducir_escenario(
+                    df_original,
+                    config_cargada
+                )
+
+                # Comprobamos que hay reseñas
+                if len(df_reproducido) == 0:
+
+                    st.warning("El escenario no contiene reseñas.")
+
+                else:
+
+                    # Calculamos los nuevos resultados
+                    resultados_nuevos = calcular_resultados(
+                        df_reproducido
+                    )
+
+                    # Recuperamos los resultados originales del JSON
+                    resultados_originales = config_cargada["resultados"]
+
+                    # Creamos un diccionario con los resultados originales
+                    original = {
+                        "Reseñas": resultados_originales["resenas"],
+                        "Negativo (%)": resultados_originales["negativo"],
+                        "Neutro (%)": resultados_originales["neutro"],
+                        "Positivo (%)": resultados_originales["positivo"]
+                    }
+
+                    # Creamos una tabla para comparar ambos resultados
+                    comparacion = pd.DataFrame(
+                        [original, resultados_nuevos],
+                        index=["Original", "Reproducido"]
+                    )
+
+                    st.subheader("Verificación de resultados")
+                    st.dataframe(comparacion)
+
+                    # Comprobamos si los resultados son iguales
+                    if original == resultados_nuevos:
+
+                        st.success(
+                            "Escenario reproducido correctamente. "
+                            "Los resultados coinciden."
+                        )
+
+                    else:
+
+                        st.error(
+                            "Los resultados no coinciden "
+                            "con el escenario original."
+                        )
+
+    # Controlamos los errores de lectura o configuracion
+    except (ValueError, KeyError, TypeError, AttributeError) as error:
+
+        st.error(f"Error al cargar la configuración: {error}")
