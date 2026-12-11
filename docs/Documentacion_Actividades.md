@@ -329,6 +329,111 @@ Los dos umbrales están definidos como constantes al principio de la sección (`
 
 Por último, se muestra un aviso fijo de representatividad: el dataset contiene 15.874 reseñas de Steam en español e inglés (2023–2024), no representa a todos los jugadores ni a otras plataformas, y el sentimiento lo asigna un modelo automático (`cardiffnlp/twitter-xlm-roberta-base-sentiment`) que puede fallar con la ironía.
 
+## 3.6 Reproducibilidad y exportación
+
+### Actividad 3.6.1 - Guardar configuración en JSON
+
+Se ha añadido un apartado que permite seleccionar cualquiera de los escenarios guardados y descargar su configuración en un archivo JSON.
+
+Para ello se recuperan los parámetros y resultados del escenario almacenado en `st.session_state` y se utiliza la librería `json` de Python para convertir el diccionario a formato JSON.
+
+También se ha añadido un desplegable que permite consultar la configuración antes de descargarla.
+
+El archivo descargado tiene el nombre del escenario seleccionado. Por ejemplo, para el escenario base se genera el archivo `Base.json`.
+
+### Actividad 3.6.2 - Exportar resultados en CSV
+
+Se ha añadido un botón que permite descargar los resultados de todos los escenarios guardados durante la sesión.
+
+Para realizar la exportación se utiliza la tabla comparativa creada en la actividad 3.5.3 y la función `to_csv()` de Pandas.
+
+El archivo generado contiene:
+
+- Nombre del escenario.
+- Número de reseñas.
+- Porcentaje de sentimiento negativo.
+- Porcentaje de sentimiento neutro.
+- Porcentaje de sentimiento positivo.
+
+El archivo se descarga con el nombre `resultados_escenarios.csv`. Se utiliza el punto y coma como separador de columnas y la coma como separador decimal para facilitar su apertura en Excel.
+
+### Actividad 3.6.3 - Recargar configuración y verificar reproducción
+
+Se ha creado una función llamada `reproducir_escenario()` que permite volver a ejecutar un escenario utilizando los parámetros guardados en un archivo JSON.
+
+El usuario puede cargar el archivo desde la propia aplicación. Antes de reproducir el escenario se comprueba que la versión del dataset coincide con la versión guardada en la configuración.
+
+Se vuelven a aplicar los filtros de fechas, palabras clave, tamaño de muestra y umbral de confianza. Para seleccionar la muestra se utiliza la semilla almacenada en el JSON.
+
+Una vez ejecutado el escenario, se muestra una tabla con los resultados originales y los obtenidos al reproducirlo.
+
+Si los resultados coinciden, se muestra un mensaje indicando que el escenario se ha reproducido correctamente. En caso contrario, se muestra un mensaje de error.
+
+Se ha realizado una prueba con el escenario base, obteniendo los siguientes resultados:
+
+| Resultado | Original | Reproducido |
+|---|---:|---:|
+| Número de reseñas | 15.874 | 15.874 |
+| Negativo (%) | 32,75 | 32,75 |
+| Neutro (%) | 9,30 | 9,30 |
+| Positivo (%) | 57,95 | 57,95 |
+
+Los resultados obtenidos coinciden con los originales.
+
+### Actividad 3.6.4 - Documentar el formato de configuración
+
+Para guardar la configuración de los escenarios se utiliza el formato JSON, ya que permite almacenar los parámetros de forma organizada y volver a leerlos fácilmente desde Python.
+
+Los campos que contiene el archivo son los siguientes:
+
+| Campo | Tipo de dato | Descripción |
+|---|---|---|
+| nombre | String | Nombre del escenario |
+| fecha_inicio | String | Fecha inicial del análisis |
+| fecha_fin | String | Fecha final del análisis |
+| palabras_clave | String | Palabras utilizadas para filtrar las reseñas |
+| tamano_muestra | Integer | Número máximo de reseñas de la muestra |
+| semilla | Integer | Semilla utilizada para seleccionar la muestra |
+| umbral | Float | Confianza mínima del sentimiento, entre 0 y 1 |
+| version_datos | String | Versión del dataset utilizado |
+| resultados | Object | Resultados originales del escenario |
+
+Dentro del campo `resultados` se almacena el número de reseñas y los porcentajes de sentimiento negativo, neutro y positivo.
+
+Un ejemplo del archivo generado para el escenario base es:
+
+```json
+{
+    "nombre": "Base",
+    "fecha_inicio": "2023-01-01",
+    "fecha_fin": "2024-12-04",
+    "palabras_clave": "",
+    "tamano_muestra": 15874,
+    "semilla": 42,
+    "umbral": 0,
+    "version_datos": "steam_v2_2026-11-28",
+    "resultados": {
+        "resenas": 15874,
+        "negativo": 32.75,
+        "neutro": 9.3,
+        "positivo": 57.95
+    }
+}
+```
+
+Para volver a utilizar una configuración guardada hay que seguir los siguientes pasos:
+
+1. Entrar en el apartado de reproducibilidad y exportación.
+2. Seleccionar el archivo JSON guardado anteriormente.
+3. Pulsar el botón de reproducir escenario.
+4. Comprobar que los resultados obtenidos coinciden con los originales.
+
+Para obtener los mismos resultados es necesario utilizar los mismos datos, mantener su orden y aplicar los mismos parámetros y semilla.
+
+La comprobación realizada compara el número de reseñas y los porcentajes de sentimiento, no los identificadores individuales de las reseñas.
+
+Todas las funcionalidades de este paquete se han integrado en el archivo `app/streamlite.py`.
+
 ## Pruebas realizadas
 
 | Actividad | Comprobación | Resultado |
@@ -345,6 +450,10 @@ Por último, se muestra un aviso fijo de representatividad: el dataset contiene 
 | 3.5.2 | Aplicación del umbral del 45 % | 14.602 reseñas |
 | 3.5.3 | Creación de varios escenarios | Correcto |
 | 3.5.3 | Generación de tablas y gráficos | Correcto |
+| 3.6.1 | Descarga de la configuración del escenario Base en JSON | Correcto |
+| 3.6.2 | Descarga del archivo de resultados CSV | Correcto |
+| 3.6.3 | Recarga y reproducción del escenario Base | Resultados idénticos |
+| 3.6.4 | Documentación del formato JSON | Correcto |
 
 ## Ejecución de la aplicación
 
