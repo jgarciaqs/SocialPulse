@@ -91,9 +91,37 @@ Para el análisis de sentimiento se usa el modelo preentrenado `cardiffnlp/twitt
 - Las versiones de sentimiento coinciden con `ejecutables/sentimiento/requirements.txt`, que se mantiene para el ejecutable `.bat` y `.ps1` de esa tarea.
 - Las dependencias pesadas (torch, transformers) solo hacen falta para recalcular el sentimiento. Para usar la app basta con streamlit, pandas y numpy.
 
-### Actividad 3.1.4
+### Actividad 3.1.4 - Diagrama de arquitectura
 
-ESTÁ EN PROCESO
+Se ha diseñado el diagrama de arquitectura del sistema para documentar la estructura, las dependencias y el flujo de información del Producto Mínimo Viable (PMV). Se ha optado por un diseño modular dividido en tres capas principales (Presentación, Lógica y Datos), garantizando así la separación de responsabilidades y facilitando el mantenimiento y las pruebas del código.
+
+#### 1. Capa de Datos (Almacenamiento)
+Es la capa más baja y actúa como repositorio del sistema. Está compuesta por los archivos generados por los módulos lógicos:
+
+- `datos.csv`: El corpus principal limpio y estructurado (15.874 reseñas).
+
+- `sentimiento.csv`: El archivo que contiene las etiquetas y probabilidades calculadas por el modelo NLP.
+
+#### 2. Capa Lógica (Backend)
+Contiene el núcleo funcional del proyecto, implementado mediante scripts de Python que operan de forma independiente al frontend. Se divide en los siguientes bloques:
+
+- Procesamiento base: `preparar_corpus.py` se encarga de transformar los datos crudos en el archivo `datos.csv`.
+
+- Análisis NLP: `sentimiento.py` y `validar_indicadores.py` leen el corpus, aplican el modelo de lenguaje y generan las métricas en `sentimiento.csv`.
+
+- Manipulación y escenarios: `filtrar.py` y la lógica de escenarios (que actúa como entrada) consumen el corpus para aislar subconjuntos de datos según los parámetros del usuario.
+
+- Visualización lógica: `grafico_sentimiento.py` procesa los datos filtrados y las etiquetas de sentimiento para preparar las tablas y figuras finales.
+
+#### 3. Capa de Presentación (Frontend)
+Desarrollada íntegramente en Streamlit mediante el archivo principal `app/streamlite.py`. Se encarga de la interacción con el usuario y se subdivide en dos áreas:
+
+- Sidebar (Filtros): Actúa como entrada del sistema. Envía los parámetros seleccionados por el usuario (fechas, idiomas, palabras clave, etc.) hacia la capa lógica.
+
+- Panel Principal (Tablas y Gráficos): Actúa como salida. Consume los resultados procesados por los módulos lógicos y los renderiza dinámicamente en la pantalla.
+
+#### Flujo de información:
+El flujo de datos es descendente y ascendente. El usuario interactúa con la capa de presentación (Sidebar), la cual envía los parámetros a la capa lógica. Los scripts de esta capa consultan la capa de datos, realizan los cálculos pertinentes y devuelven los resultados al Panel Principal para que el usuario pueda visualizar los cambios en tiempo real.
 
 ## 3.2 Módulo de importación y validación
 
@@ -169,6 +197,28 @@ Si alguna comprobación falla, el programa muestra un error.
 
 Con el dataset actual se han cargado correctamente las 15.874 reseñas con su sentimiento asociado.
 
+### Actividad 3.4.2 - Distribución del sentimiento y su gráfico
+
+Se ha creado un script llamado `grafico_sentimiento.py` que procesa el archivo `sentimiento.csv` para calcular y visualizar la distribución del sentimiento (positivo, neutro y negativo) en el corpus.
+
+Para el cálculo de los porcentajes se utiliza la función `crosstab()` de Pandas, normalizando los resultados por filas. Los datos se agrupan en tres niveles:
+
+Corpus completo y por idioma (español e inglés).
+
+Por juego (ordenados de mayor a menor porcentaje de sentimiento positivo).
+
+Para la visualización se utiliza la librería `matplotlib`, generando un gráfico de barras horizontales apiladas. Se ha definido una paleta de colores divergente (rojo para negativo, gris para neutro, azul para positivo) y se ha personalizado la tipografía para facilitar la lectura.
+
+El script exporta automáticamente los resultados en tres formatos dentro de la carpeta `outputs/sentimiento/`:
+
+- `distribucion_sentimiento.png` (el gráfico visual).
+
+- `distribucion_sentimiento.csv` (la tabla de datos).
+
+- `distribucion_sentimiento.md` (la tabla en formato Markdown).
+
+Al ejecutar el script sobre el corpus actual, se ha comprobado que se generan correctamente las tablas y gráficos comparativos sin errores de formato.
+
 ### Actividad 3.4.3 - Volumen de publicaciones por periodo
 
 Se ha añadido un gráfico de líneas que muestra el número de reseñas publicadas a lo largo del tiempo.
@@ -187,7 +237,43 @@ También se muestra el número total de publicaciones.
 
 Sin aplicar filtros, el total obtenido es de 15.874 publicaciones.
 
+### 3.4.4 - Validar indicadores con una muestra de control
+
+Se ha desarrollado el script `validar_indicadores.py` para comprobar la fiabilidad del modelo de sentimiento (XLM-T). Como muestra de control, se utiliza la etiqueta que los propios usuarios de Steam pusieron en sus reseñas originales: "Recomendado" o "No recomendado".
+
+Dado que la etiqueta de Steam no tiene clase "neutra", el cálculo del acuerdo se realiza excluyendo las reseñas neutras (evaluando 14.397 registros). Se calculan varias métricas estadísticas:
+
+- Acuerdo bruto: Porcentaje de coincidencia directa entre el modelo y Steam (79,7 %).
+
+- Kappa de Cohen: Para medir el acuerdo corrigiendo el azar (0,51, lo que indica un acuerdo moderado).
+
+- AUC (Área bajo la curva): Para medir la capacidad del score continuo del modelo para separar las reseñas recomendadas de las no recomendadas (0,90).
+
+También se realiza una validación de integridad previa mediante hashes SHA-256 para asegurar que los archivos de datos y sentimiento no han sido alterados, y se comprueba que las probabilidades suman 1 en cada registro.
+
+El script genera un informe con los resultados (`validacion_3.4.4.md`), un archivo JSON con todas las métricas y un gráfico comparativo (`validacion_por_juego.png`).
+
+Los resultados demuestran que el modelo es fiable para comparar tendencias (buena AUC y ordenación de juegos), pero subestima el positivismo absoluto (detecta un 58 % de reseñas positivas frente al 82 % de recomendaciones reales en Steam), especialmente en juegos con mucho humor o ironía (como Lethal Company).
+
 ## 3.5 Modulo de escenarios y comparación
+
+### Actividad 3.5.1 - Modelo de escenario y escenario base
+
+Se ha diseñado una estructura de datos (un diccionario de Python) para definir qué es un "escenario". Cada escenario almacena su nombre identificativo, la configuración exacta de los parámetros utilizados (ventana temporal, palabras clave, muestra y umbral) y los resultados calculados a partir de ellos (número de reseñas y distribución de sentimiento).
+
+Al iniciar la aplicación por primera vez, el sistema genera automáticamente un Escenario Base. Este escenario actúa como el punto de referencia (el statu quo) y se define aplicando el corpus completo sin restricciones adicionales:
+
+- Rango de fechas completo (2023-2024).
+
+- Sin filtro de palabras clave.
+
+- Muestra completa de 15.874 reseñas.
+
+- Umbral de confianza por defecto.
+
+Para conservar este modelo de escenario y el escenario base mientras el usuario navega por la aplicación, se utiliza la variable de estado `st.session_state` de Streamlit. Esto garantiza que el escenario base se mantenga guardado en memoria y no se pierda al cambiar de pestaña o de filtro.
+
+El escenario base está protegido por el sistema para que no pueda ser eliminado (a diferencia de los escenarios personalizados que se creen después), asegurando que siempre exista una referencia contra la que calcular las variaciones y métricas de comparación.
 
 ### Actividad 3.5.2 - Parametrización de las cuatro variables metodológicas
 
