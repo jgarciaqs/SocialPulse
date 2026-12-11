@@ -125,20 +125,31 @@ El flujo de datos es descendente y ascendente. El usuario interactúa con la cap
 
 ## 3.2 Módulo de importación y validación
 
-Se ha creado una función llamada `cargar_archivo()` que permite leer archivos CSV y JSON dependiendo de su extensión.
+### Actividad 3.2.1 - Carga de ficheros CSV/JSON
 
-Para los archivos CSV se utiliza Pandas y para los archivos JSON se utiliza la librería json de Python.
+Se ha creado una función llamada cargar_archivo() que permite leer archivos CSV y JSON dependiendo de su extensión. Para los archivos CSV se utiliza la librería Pandas, y para los archivos JSON se utiliza la librería nativa `json` de Python.
 
-Los archivos utilizados son:
+Los archivos utilizados por la aplicación son:
 
 - `dataset/datos.csv`
+
 - `dataset/sentimiento.csv`
+
 - `dataset/estadisticas.json`
+
 - `dataset/sentimiento_metadatos.json`
 
-También se ha añadido un apartado desplegable en la aplicación para consultar las estadísticas del dataset y los metadatos del análisis de sentimiento.
+### Actividad 3.2.2 - Validación de esquema y mensajes de error
 
-Al ejecutar la aplicación se han cargado correctamente las 15.874 reseñas y se ha comprobado que se puede consultar la información de los archivos JSON.
+Además de la carga, la función `cargar_datos()` integra un sistema de validación para garantizar la integridad de la información. Se comprueba que no existan identificadores duplicados en los archivos, que no se pierdan reseñas al unir los datos y que todos los registros tengan un sentimiento válido asignado. Si el sistema detecta un formato de archivo no soportado (por ejemplo, `.txt`) o datos inconsistentes, lanza una excepción controlada (`ValueError`) mostrando un mensaje de error descriptivo al usuario.
+
+### Actividad 3.2.3 - Pruebas unitarias del módulo de importación
+
+Para validar este módulo, se ha desarrollado el script `tests/probar_importacion.py`. Este script utiliza el módulo `ast` de Python para extraer dinámicamente la función `cargar_archivo` del archivo principal `app/streamlite.py` y probarla de forma aislada sin necesidad de arrancar la interfaz de Streamlit.
+
+Se ha creado una batería de pruebas en la carpeta `tests/datos/` que incluye archivos válidos e inválidos: un CSV vacío, un CSV con columnas incorrectas, fechas mal formadas, un JSON mal estructurado y un archivo de texto no soportado. Al ejecutar el script, el sistema procesa todos los archivos y devuelve por consola un informe indicando si la carga ha sido correcta (`OK`) o si ha saltado el error esperado (`ERROR`).
+
+También se ha añadido un apartado desplegable en la aplicación para consultar las estadísticas del dataset y los metadatos del análisis de sentimiento. Al ejecutar la aplicación se han cargado correctamente las 15.874 reseñas y se ha comprobado que se puede consultar la información de los archivos JSON.
 
 ## 3.3 Módulo de Filtrado
 
