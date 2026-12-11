@@ -1,0 +1,13 @@
+id,fecha,idioma,fuente,appid,texto,recomendado,votos_utiles,horas_juego,early_access
+T001,2023-02-10,es,Hogwarts Legacy,990080,"Muy bueno, la ambientación es increíble",True,3,45.2,False
+T002,2023-03-15,es,Hogwarts Legacy,990080,Tiene un bug que me borró la partida,False,10,12.0,False
+T003,2023-06-01,en,Hogwarts Legacy,990080,"Great game, a true masterpiece",True,5,80.5,False
+T004,2023-09-20,en,Resident Evil 4,2050650,"Constant crash on startup, refund requested",False,7,0.5,False
+T005,2023-12-31,es,Resident Evil 4,2050650,Bueno pero corto,True,0,15.0,False
+T006,2024-01-01,en,Resident Evil 4,2050650,Best remake ever,True,12,30.0,False
+T007,2024-02-14,es,Satisfactory,526870,"Adictivo, horas y horas de juego",True,2,300.0,True
+T008,2024-04-30,en,Satisfactory,526870,Too many bugs in the last update,False,4,150.0,True
+T009,2024-07-07,es,Satisfactory,526870,El mejor juego de fábricas,True,1,500.0,True
+T010,2024-09-09,en,Hogwarts Legacy,990080,"Good story, bad optimization",True,0,60.0,False
+T011,2024-11-11,es,Resident Evil 4,2050650,No me gustó nada,False,0,2.0,False
+T012,2024-12-04,en,Satisfactory,526870,Love it (best factory game),True,9,900.0,True

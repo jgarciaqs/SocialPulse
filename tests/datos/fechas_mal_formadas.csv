@@ -1,0 +1,6 @@
+id,fecha,idioma,fuente,appid,texto,recomendado,votos_utiles,horas_juego,early_access
+T001,31/02/2023,es,Hogwarts Legacy,990080,"Muy bueno, la ambientación es increíble",True,3,45.2,False
+T002,2023-13-01,es,Hogwarts Legacy,990080,Tiene un bug que me borró la partida,False,10,12.0,False
+T003,ayer,en,Hogwarts Legacy,990080,"Great game, a true masterpiece",True,5,80.5,False
+T004,2024-02-30,en,Resident Evil 4,2050650,"Constant crash on startup, refund requested",False,7,0.5,False
+T005,2024-05-10,es,Resident Evil 4,2050650,Bueno pero corto,True,0,15.0,False
