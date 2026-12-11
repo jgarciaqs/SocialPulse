@@ -1,8 +1,3 @@
-# TENGO QUE DOCUMENTARLO !!!
-# PARA PROBARLO PON EN LA TERMINAL: python -m streamlit run app/streamlite.py (DESDE LA RAIZ DEL PROYECTO)
-#                                   Y CLICA ENTER PARA QUE SE ABRA EL NAVEGADOR (NO HACE FALTA QUE PONGAS TU CORREO)
-#
-# POR AHORA SE VE FILTRADO Y SENTIMIENTO
 
 import streamlit as st
 import pandas as pd
