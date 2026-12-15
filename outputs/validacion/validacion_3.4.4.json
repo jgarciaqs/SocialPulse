@@ -1,0 +1,262 @@
+{
+  "tarea": "3.4.4",
+  "fecha": "2026-12-07T09:41:44",
+  "integridad": {
+    "sha256_datos_ok": true,
+    "sha256_sentimiento_ok": true,
+    "mismos_ids": true,
+    "ids_unicos": true,
+    "nulos": 0,
+    "probabilidades_suman_1": true,
+    "etiqueta_es_la_maxima": true,
+    "score_coherente": true
+  },
+  "global": {
+    "n": 15874,
+    "n_sin_neutros": 14397,
+    "recomendado_pct": 81.93901978077359,
+    "positivo_pct": 57.95010709336022,
+    "neutro_pct": 9.304523119566586,
+    "acuerdo_pct": 79.68326734736404,
+    "kappa": 0.508702600177975,
+    "f1_macro": 0.7452177674018902,
+    "auc_score": 0.9026967958467482,
+    "negativo_en_recomendadas_pct": 20.773429691704468,
+    "negativo_en_no_recomendadas_pct": 87.05964422741542
+  },
+  "matriz_confusion": {
+    "no_recomendado": {
+      "negativo": 2496,
+      "neutro": 148,
+      "positivo": 223
+    },
+    "recomendado": {
+      "negativo": 2702,
+      "neutro": 1329,
+      "positivo": 8976
+    }
+  },
+  "por_idioma": {
+    "en": {
+      "n": 8000,
+      "n_sin_neutros": 7335,
+      "recomendado_pct": 79.5,
+      "positivo_pct": 58.56249999999999,
+      "neutro_pct": 8.3125,
+      "acuerdo_pct": 80.61349693251533,
+      "kappa": 0.5384820625004978,
+      "f1_macro": 0.7629410934741703,
+      "auc_score": 0.8956714507593189,
+      "negativo_en_recomendadas_pct": 19.79559748427673,
+      "negativo_en_no_recomendadas_pct": 84.8170731707317
+    },
+    "es": {
+      "n": 7874,
+      "n_sin_neutros": 7062,
+      "recomendado_pct": 84.41706883413767,
+      "positivo_pct": 57.32791465582932,
+      "neutro_pct": 10.31242062484125,
+      "acuerdo_pct": 78.71707731520816,
+      "kappa": 0.4767306998897575,
+      "f1_macro": 0.7254197487311362,
+      "auc_score": 0.9167699971640054,
+      "negativo_en_recomendadas_pct": 21.709041672935157,
+      "negativo_en_no_recomendadas_pct": 90.05704971475143
+    }
+  },
+  "por_juego": {
+    "Age of Empires IV: Anniversary Edition": {
+      "n": 1874,
+      "n_sin_neutros": 1726,
+      "recomendado_pct": 84.09818569903949,
+      "positivo_pct": 67.982924226254,
+      "neutro_pct": 7.897545357524013,
+      "acuerdo_pct": 86.90614136732329,
+      "kappa": 0.6157810339189395,
+      "f1_macro": 0.8052475071545115,
+      "auc_score": 0.9254367100466733,
+      "negativo_en_recomendadas_pct": 12.436548223350254,
+      "negativo_en_no_recomendadas_pct": 85.90604026845638
+    },
+    "EA SPORTS FC™ 24": {
+      "n": 2000,
+      "n_sin_neutros": 1871,
+      "recomendado_pct": 42.35,
+      "positivo_pct": 28.050000000000004,
+      "neutro_pct": 6.45,
+      "acuerdo_pct": 81.56066274719402,
+      "kappa": 0.6023722329851882,
+      "f1_macro": 0.7985789643664549,
+      "auc_score": 0.8773908422256604,
+      "negativo_en_recomendadas_pct": 32.467532467532465,
+      "negativo_en_no_recomendadas_pct": 89.76582827406764
+    },
+    "HELLDIVERS™ 2": {
+      "n": 2000,
+      "n_sin_neutros": 1831,
+      "recomendado_pct": 76.2,
+      "positivo_pct": 50.14999999999999,
+      "neutro_pct": 8.450000000000001,
+      "acuerdo_pct": 75.2594210813763,
+      "kappa": 0.47985661994565565,
+      "f1_macro": 0.7276626133380615,
+      "auc_score": 0.8640808685678996,
+      "negativo_en_recomendadas_pct": 27.296587926509186,
+      "negativo_en_no_recomendadas_pct": 86.5546218487395
+    },
+    "Hogwarts Legacy": {
+      "n": 2000,
+      "n_sin_neutros": 1833,
+      "recomendado_pct": 88.35,
+      "positivo_pct": 67.10000000000001,
+      "neutro_pct": 8.35,
+      "acuerdo_pct": 83.30605564648118,
+      "kappa": 0.48450381132165643,
+      "f1_macro": 0.7333181821639674,
+      "auc_score": 0.9157527974720131,
+      "negativo_en_recomendadas_pct": 16.298811544991512,
+      "negativo_en_no_recomendadas_pct": 87.1244635193133
+    },
+    "Lethal Company": {
+      "n": 2000,
+      "n_sin_neutros": 1760,
+      "recomendado_pct": 92.85,
+      "positivo_pct": 53.75,
+      "neutro_pct": 12.0,
+      "acuerdo_pct": 67.44318181818181,
+      "kappa": 0.19775988799439984,
+      "f1_macro": 0.5433334646530374,
+      "auc_score": 0.8559448090950514,
+      "negativo_en_recomendadas_pct": 30.31771674744211,
+      "negativo_en_no_recomendadas_pct": 85.3146853146853
+    },
+    "Resident Evil 4": {
+      "n": 2000,
+      "n_sin_neutros": 1844,
+      "recomendado_pct": 96.25,
+      "positivo_pct": 74.15,
+      "neutro_pct": 7.8,
+      "acuerdo_pct": 83.56832971800434,
+      "kappa": 0.2514990595712076,
+      "f1_macro": 0.6035716946392653,
+      "auc_score": 0.9176796536796537,
+      "negativo_en_recomendadas_pct": 15.376623376623378,
+      "negativo_en_no_recomendadas_pct": 86.66666666666667
+    },
+    "Satisfactory": {
+      "n": 2000,
+      "n_sin_neutros": 1723,
+      "recomendado_pct": 96.0,
+      "positivo_pct": 63.949999999999996,
+      "neutro_pct": 13.850000000000001,
+      "acuerdo_pct": 77.9454439930354,
+      "kappa": 0.20810544725339308,
+      "f1_macro": 0.5683139228221196,
+      "auc_score": 0.8934635416666666,
+      "negativo_en_recomendadas_pct": 19.53125,
+      "negativo_en_no_recomendadas_pct": 86.25
+    },
+    "Stumble Guys": {
+      "n": 2000,
+      "n_sin_neutros": 1809,
+      "recomendado_pct": 79.55,
+      "positivo_pct": 59.099999999999994,
+      "neutro_pct": 9.55,
+      "acuerdo_pct": 81.2603648424544,
+      "kappa": 0.5440997722918678,
+      "f1_macro": 0.7667605961638884,
+      "auc_score": 0.8888414200292292,
+      "negativo_en_recomendadas_pct": 18.416090509113765,
+      "negativo_en_no_recomendadas_pct": 81.66259168704157
+    }
+  },
+  "por_longitud": {
+    "1-5": {
+      "n": 1840,
+      "n_sin_neutros": 1654,
+      "recomendado_pct": 90.59782608695653,
+      "positivo_pct": 73.36956521739131,
+      "neutro_pct": 10.108695652173912,
+      "acuerdo_pct": 89.11729141475212,
+      "kappa": 0.552967603214453,
+      "f1_macro": 0.7727467024914509,
+      "auc_score": 0.9171506739114604,
+      "negativo_en_recomendadas_pct": 9.838032393521296,
+      "negativo_en_no_recomendadas_pct": 80.92485549132948
+    },
+    "6-20": {
+      "n": 7243,
+      "n_sin_neutros": 6493,
+      "recomendado_pct": 85.77937318790556,
+      "positivo_pct": 61.34198536518017,
+      "neutro_pct": 10.354825348612454,
+      "acuerdo_pct": 79.85522870783922,
+      "kappa": 0.454693039127986,
+      "f1_macro": 0.7162434797948817,
+      "auc_score": 0.8918668810621012,
+      "negativo_en_recomendadas_pct": 19.410912602607436,
+      "negativo_en_no_recomendadas_pct": 81.94174757281554
+    },
+    "21-60": {
+      "n": 4335,
+      "n_sin_neutros": 4126,
+      "recomendado_pct": 77.57785467128028,
+      "positivo_pct": 57.00115340253748,
+      "neutro_pct": 4.821222606689735,
+      "acuerdo_pct": 79.59282598158022,
+      "kappa": 0.543057832825677,
+      "f1_macro": 0.7637859927851247,
+      "auc_score": 0.9193171514263793,
+      "negativo_en_recomendadas_pct": 23.015165031222125,
+      "negativo_en_no_recomendadas_pct": 90.63786008230453
+    },
+    ">60": {
+      "n": 2456,
+      "n_sin_neutros": 2124,
+      "recomendado_pct": 71.82410423452768,
+      "positivo_pct": 38.0700325732899,
+      "neutro_pct": 13.517915309446254,
+      "acuerdo_pct": 71.98681732580037,
+      "kappa": 0.4635370945476711,
+      "f1_macro": 0.7153704420656622,
+      "auc_score": 0.8862883062666299,
+      "negativo_en_recomendadas_pct": 31.63265306122449,
+      "negativo_en_no_recomendadas_pct": 91.1849710982659
+    }
+  },
+  "por_anio": {
+    "2023": {
+      "n": 7897,
+      "n_sin_neutros": 7164,
+      "recomendado_pct": 85.62745346334052,
+      "positivo_pct": 61.84627073572243,
+      "neutro_pct": 9.282005824996835,
+      "acuerdo_pct": 80.6253489670575,
+      "kappa": 0.480224160058411,
+      "f1_macro": 0.7298424997383635,
+      "auc_score": 0.9076189564122911,
+      "negativo_en_recomendadas_pct": 19.180715764566695,
+      "negativo_en_no_recomendadas_pct": 86.6079295154185
+    },
+    "2024": {
+      "n": 7977,
+      "n_sin_neutros": 7233,
+      "recomendado_pct": 78.28757678325185,
+      "positivo_pct": 54.09301742509716,
+      "neutro_pct": 9.32681459195186,
+      "acuerdo_pct": 78.75017281902392,
+      "kappa": 0.5249897250290005,
+      "f1_macro": 0.7539773541684385,
+      "auc_score": 0.8968767161535233,
+      "negativo_en_recomendadas_pct": 22.497998398718973,
+      "negativo_en_no_recomendadas_pct": 87.35565819861432
+    }
+  },
+  "acuerdo_segun_umbral_score_pct": {
+    "-0.50": 84.86203855360968,
+    "-0.25": 82.2602998614086,
+    "+0.00": 77.25211036915711,
+    "+0.25": 71.44387048003024
+  },
+  "spearman_juegos_recomendado_vs_positivo": 0.7142857142857144
+}
