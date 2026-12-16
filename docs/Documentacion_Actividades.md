@@ -1,7 +1,7 @@
 # SocialPulse - Documentación de actividades
 
 Autor: Eduardo Casillas Dávila  
-Colaboradores: Javier García Arias, Marcos Arroyo González de la Aleja
+Colaboradores: Javier García Arias, Marcos Arroyo González de la Aleja, Ángel Luis Rodríguez Conejo
 Equipo: 4  
 Fecha: 01/12/2026
 
