@@ -67,33 +67,33 @@ Cada requisito RF tiene al menos un caso asociado, como pide el diccionario del 
 
 | ID | Tipo | Prio. | Caso | Pasos | Datos | Resultado esperado | Estado previo | Resultado | Observaciones |
 |---|---|---|---|---|---|---|---|---|---|
-| CP-01 | P | A | Carga del corpus al arrancar | Arrancar la aplicación | Corpus | Mensaje verde «Dataset cargado correctamente: 15874 reseñas con sentimiento asociado.» y ningún error en pantalla | | | |
-| CP-02 | P | A | Lectura de un CSV válido | `python tests/probar_importacion.py tests/datos/valido.csv` (ver apartado 3.2) | `valido.csv` | Devuelve una tabla de 12 filas y 10 columnas, sin error | | | |
-| CP-03 | P | M | Lectura de un JSON válido | Igual que CP-02 con el JSON | `valido.json` | Devuelve 12 registros, sin error | | | |
-| CP-04 | N | M | Extensión no soportada | Igual que CP-02 con el TXT | `formato_no_soportado.txt` | Error controlado con el mensaje «Formato de archivo no compatible» | | | |
-| CP-05 | N | M | Archivo vacío | Igual que CP-02 con el CSV vacío | `vacio.csv` | Se rechaza con un mensaje claro que indica que el archivo está vacío (no una traza de Python) | Pendiente 3.2.2 | | |
-| CP-06 | N | A | Faltan columnas obligatorias | Igual que CP-02 | `columnas_incorrectas.csv` | Se rechaza con un mensaje claro que nombra las columnas que faltan (`fecha`, entre otras) | Pendiente 3.2.2 | | |
-| CP-07 | N | M | Fechas mal formadas | Igual que CP-02 | `fechas_mal_formadas.csv` | Se rechaza o se avisa con un mensaje claro de las filas con fecha no válida (4 de 5 lo son) | Pendiente 3.2.2 | | |
-| CP-08 | P | M | Información del dataset | Abrir el desplegable «Informacion del dataset» | Corpus | Muestra `version_datos: steam_v2_2026-11-28`, `registros_final: 15874`, `es: 7874`, `en: 8000` y los metadatos del modelo de sentimiento | | | |
+| CP-01 | P | A | Carga del corpus al arrancar | Arrancar la aplicación | Corpus | Mensaje verde «Dataset cargado correctamente: 15874 reseñas con sentimiento asociado.» y ningún error en pantalla | | Superado | Carga correcta de 15874 resenas. |
+| CP-02 | P | A | Lectura de un CSV válido | `python tests/probar_importacion.py tests/datos/valido.csv` (ver apartado 3.2) | `valido.csv` | Devuelve una tabla de 12 filas y 10 columnas, sin error | | Superado | 12 filas y 10 columnas. |
+| CP-03 | P | M | Lectura de un JSON válido | Igual que CP-02 con el JSON | `valido.json` | Devuelve 12 registros, sin error | | Superado | 12 registros JSON. |
+| CP-04 | N | M | Extensión no soportada | Igual que CP-02 con el TXT | `formato_no_soportado.txt` | Error controlado con el mensaje «Formato de archivo no compatible» | | Superado | Formato no compatible rechazado. |
+| CP-05 | N | M | Archivo vacío | Igual que CP-02 con el CSV vacío | `vacio.csv` | Se rechaza con un mensaje claro que indica que el archivo está vacío (no una traza de Python) | Pendiente 3.2.2 | Superado | Fallo inicial. Corregido: mensaje claro de archivo vacio. |
+| CP-06 | N | A | Faltan columnas obligatorias | Igual que CP-02 | `columnas_incorrectas.csv` | Se rechaza con un mensaje claro que nombra las columnas que faltan (`fecha`, entre otras) | Pendiente 3.2.2 | Superado | Fallo inicial. Corregido: se indican las seis columnas que faltan. |
+| CP-07 | N | M | Fechas mal formadas | Igual que CP-02 | `fechas_mal_formadas.csv` | Se rechaza o se avisa con un mensaje claro de las filas con fecha no válida (4 de 5 lo son) | Pendiente 3.2.2 | Superado | Fallo inicial. Corregido: se detectan cuatro fechas incorrectas. |
+| CP-08 | P | M | Información del dataset | Abrir el desplegable «Informacion del dataset» | Corpus | Muestra `version_datos: steam_v2_2026-11-28`, `registros_final: 15874`, `es: 7874`, `en: 8000` y los metadatos del modelo de sentimiento | | Superado | Informacion y metadatos correctos. |
 
 ### 2.2 Filtrado (RF-02)
 
 | ID | Tipo | Prio. | Caso | Pasos | Datos | Resultado esperado | Estado previo | Resultado | Observaciones |
 |---|---|---|---|---|---|---|---|---|---|
-| CP-09 | P | A | Filtro por rango de fechas | Barra lateral: fechas 01/01/2024 – 04/12/2024; resto por defecto | Corpus | «Mostrando **7977** reseñas de un total de 15874» | | | |
-| CP-10 | P | A | Filtro por idioma | Barra lateral: idioma solo `es`; resto por defecto | Corpus | «Mostrando **7874** reseñas» | | | |
-| CP-11 | P | A | Idioma y palabra clave | Idioma solo `es` y palabra clave `bueno` | Corpus | «Mostrando **970** reseñas»; todas las de la muestra contienen «bueno» (sin distinguir mayúsculas) | | | |
-| CP-12 | P | M | Script de filtrado por consola | `python scripts/filtrado/filtrar.py --input tests/datos/valido.csv --output outputs/filtrado/cp12.csv --inicio 2024-01-01 --fin 2024-12-31`; repetir con `--idiomas es` y con `--palabras bug` | `valido.csv` | «Registros resultantes: 7»; con `--idiomas es`: 6; con `--palabras bug`: 2 | | | |
-| CP-13 | N | M | Filtro sin resultados | Palabra clave `xyzqwerty` | Corpus | «Mostrando **0** reseñas» y aviso «No hay resultados con esos filtros…», sin error | | | |
-| CP-14 | N | A | Palabra clave con carácter especial | Palabra clave `(` (o `c++`) en la barra lateral | Corpus | La aplicación no se cae: muestra resultados o el aviso de CP-13 | Riesgo detectado al preparar el plan: hoy la aplicación se cae con «Invalid regular expression: missing ): (» | | |
+| CP-09 | P | A | Filtro por rango de fechas | Barra lateral: fechas 01/01/2024 – 04/12/2024; resto por defecto | Corpus | «Mostrando **7977** reseñas de un total de 15874» | | Superado | 7977 resenas de 2024. |
+| CP-10 | P | A | Filtro por idioma | Barra lateral: idioma solo `es`; resto por defecto | Corpus | «Mostrando **7874** reseñas» | | Superado | 7874 resenas en espanol. |
+| CP-11 | P | A | Idioma y palabra clave | Idioma solo `es` y palabra clave `bueno` | Corpus | «Mostrando **970** reseñas»; todas las de la muestra contienen «bueno» (sin distinguir mayúsculas) | | Superado | 970 resenas con la palabra bueno. |
+| CP-12 | P | M | Script de filtrado por consola | `python scripts/filtrado/filtrar.py --input tests/datos/valido.csv --output outputs/filtrado/cp12.csv --inicio 2024-01-01 --fin 2024-12-31`; repetir con `--idiomas es` y con `--palabras bug` | `valido.csv` | «Registros resultantes: 7»; con `--idiomas es`: 6; con `--palabras bug`: 2 | | Superado | Resultados correctos: 7, 6 y 2 registros. |
+| CP-13 | N | M | Filtro sin resultados | Palabra clave `xyzqwerty` | Corpus | «Mostrando **0** reseñas» y aviso «No hay resultados con esos filtros…», sin error | | Superado | 0 resenas y aviso informativo. |
+| CP-14 | N | A | Palabra clave con carácter especial | Palabra clave `(` (o `c++`) en la barra lateral | Corpus | La aplicación no se cae: muestra resultados o el aviso de CP-13 | Riesgo detectado al preparar el plan: hoy la aplicación se cae con «Invalid regular expression: missing ): (» | Superado | Fallo detectado. Corregido con re.escape(). |
 
 ### 2.3 Indicadores (RF-03, CA-04)
 
 | ID | Tipo | Prio. | Caso | Pasos | Datos | Resultado esperado | Estado previo | Resultado | Observaciones |
 |---|---|---|---|---|---|---|---|---|---|
-| CP-15 | P | A | Distribución del sentimiento del corpus | Sin filtros, consultar la fila «Base» de la «Tabla comparativa de resultados» | Corpus | Reseñas 15874; Negativo 32,75 %; Neutro 9,30 %; Positivo 57,95 % | | | |
-| CP-16 | P | A | Volumen por periodo | Sin filtros, en «Volumen de publicaciones por periodo» elegir Mensual, Semanal y Diario | Corpus | Mensual: 24 puntos; Semanal: 102; Diario: 704. En los tres casos «Total de publicaciones: 15874» | | | |
-| CP-17 | P | M | Volumen tras filtrar | Fechas 01/01/2023 – 31/01/2023, periodo Diario | Corpus | «Total de publicaciones: 285» y 31 puntos en el gráfico | | | |
+| CP-15 | P | A | Distribución del sentimiento del corpus | Sin filtros, consultar la fila «Base» de la «Tabla comparativa de resultados» | Corpus | Reseñas 15874; Negativo 32,75 %; Neutro 9,30 %; Positivo 57,95 % | | Superado | Distribucion del sentimiento correcta. |
+| CP-16 | P | A | Volumen por periodo | Sin filtros, en «Volumen de publicaciones por periodo» elegir Mensual, Semanal y Diario | Corpus | Mensual: 24 puntos; Semanal: 102; Diario: 704. En los tres casos «Total de publicaciones: 15874» | | Superado | Volumen mensual, semanal y diario correcto. |
+| CP-17 | P | M | Volumen tras filtrar | Fechas 01/01/2023 – 31/01/2023, periodo Diario | Corpus | «Total de publicaciones: 285» y 31 puntos en el gráfico | | Superado | 285 publicaciones y 31 puntos diarios. |
 
 ### 2.4 Escenarios (RF-04, RF-05, CA-01, CA-03)
 
@@ -101,12 +101,12 @@ Los ocho escenarios de CP-22 son los mismos que puede usar el informe de sensibi
 
 | ID | Tipo | Prio. | Caso | Pasos | Datos | Resultado esperado | Estado previo | Resultado | Observaciones |
 |---|---|---|---|---|---|---|---|---|---|
-| CP-18 | P | A | Variable 4: umbral de confianza | En «Análisis de escenarios», umbral 0,45 y resto por defecto | Corpus | «Reseñas del escenario: 14602»; al guardarlo: Negativo 32,80 %; Neutro 6,88 %; Positivo 60,31 % | | | |
-| CP-19 | P | A | Variable 2: palabras clave | Palabras clave `bug,crash` | Corpus | «Reseñas del escenario: 985»; al guardarlo: Negativo 70,36 %; Neutro 6,29 %; Positivo 23,35 % | | | |
-| CP-20 | P | A | Variable 3: tamaño de muestra con semilla fija | Tamaño 1000; guardar como «M1000a». Cambiar el tamaño a 2000, volver a ponerlo en 1000 y guardar como «M1000b» | Corpus | Ambos con 1000 reseñas y los mismos porcentajes: Negativo 34,60 %; Neutro 10,10 %; Positivo 55,30 % | | | |
-| CP-21 | P | A | Variable 1: ventana temporal | Ventana 01/01/2024 – 04/12/2024 | Corpus | «Reseñas del escenario: 7977»; al guardarlo: Negativo 36,58 %; Neutro 9,33 %; Positivo 54,09 % | | | |
-| CP-22 | P | A | Guardar y comparar 8 escenarios | Recargar la página (F5) para empezar con solo el Base y guardar los 8 escenarios de la tabla 2.4.1 | Corpus | La tabla comparativa tiene 9 filas (Base + 8) con los valores de la tabla 2.4.1; se ven los 2 gráficos («Comparación del sentimiento» y «Comparación del número de publicaciones») | | | |
-| CP-23 | N | M | Validaciones al guardar | (a) Guardar con el nombre vacío. (b) Guardar con el nombre `Base`. (c) Palabra clave `xyzqwerty` y guardar | Corpus | (a) «Introduce un nombre para el escenario.» (b) «Ya existe un escenario con ese nombre.» (c) «No hay reseñas con estos parámetros.» y, al guardar, «No se puede guardar un escenario sin reseñas.» | | | |
+| CP-18 | P | A | Variable 4: umbral de confianza | En «Análisis de escenarios», umbral 0,45 y resto por defecto | Corpus | «Reseñas del escenario: 14602»; al guardarlo: Negativo 32,80 %; Neutro 6,88 %; Positivo 60,31 % | | Superado | 14602 resenas con umbral 0.45. |
+| CP-19 | P | A | Variable 2: palabras clave | Palabras clave `bug,crash` | Corpus | «Reseñas del escenario: 985»; al guardarlo: Negativo 70,36 %; Neutro 6,29 %; Positivo 23,35 % | | Superado | 985 resenas con bug y crash. |
+| CP-20 | P | A | Variable 3: tamaño de muestra con semilla fija | Tamaño 1000; guardar como «M1000a». Cambiar el tamaño a 2000, volver a ponerlo en 1000 y guardar como «M1000b» | Corpus | Ambos con 1000 reseñas y los mismos porcentajes: Negativo 34,60 %; Neutro 10,10 %; Positivo 55,30 % | | Superado | Resultados identicos con semilla 42. |
+| CP-21 | P | A | Variable 1: ventana temporal | Ventana 01/01/2024 – 04/12/2024 | Corpus | «Reseñas del escenario: 7977»; al guardarlo: Negativo 36,58 %; Neutro 9,33 %; Positivo 54,09 % | | Superado | 7977 resenas en el escenario de 2024. |
+| CP-22 | P | A | Guardar y comparar 8 escenarios | Recargar la página (F5) para empezar con solo el Base y guardar los 8 escenarios de la tabla 2.4.1 | Corpus | La tabla comparativa tiene 9 filas (Base + 8) con los valores de la tabla 2.4.1; se ven los 2 gráficos («Comparación del sentimiento» y «Comparación del número de publicaciones») | | Superado | Ocho escenarios, tablas y graficos correctos. |
+| CP-23 | N | M | Validaciones al guardar | (a) Guardar con el nombre vacío. (b) Guardar con el nombre `Base`. (c) Palabra clave `xyzqwerty` y guardar | Corpus | (a) «Introduce un nombre para el escenario.» (b) «Ya existe un escenario con ese nombre.» (c) «No hay reseñas con estos parámetros.» y, al guardar, «No se puede guardar un escenario sin reseñas.» | | Superado | Validaciones al guardar correctas. |
 
 #### 2.4.1 Escenarios de referencia (CP-22)
 
@@ -127,25 +127,25 @@ Todos parten de los valores por defecto (ventana 01/01/2023 – 04/12/2024, sin 
 
 | ID | Tipo | Prio. | Caso | Pasos | Datos | Resultado esperado | Estado previo | Resultado | Observaciones |
 |---|---|---|---|---|---|---|---|---|---|
-| CP-24 | P | A | Tabla de variación respecto al Base | Con los escenarios de CP-22 guardados, consultar «Variación respecto al escenario base» | Corpus | Una fila por escenario. Por ejemplo, E5: Δ Reseñas −93,7 %; Δ Positivo −2,7; Δ Neutro +0,8; Δ Negativo +1,9. E7: −8,0 %; +2,4; −2,4; 0,0 | | | |
-| CP-25 | P | A | Aviso de muestra pequeña | Escenario con palabra clave `refund`; guardarlo | Corpus | 93 reseñas y aviso «…solo tiene 93 reseñas (menos de 100)…» | | | |
-| CP-26 | P | A | Aviso de variación grande | Escenario con palabra clave `crash`; guardarlo | Corpus | 301 reseñas; avisos de que el Positivo varía −43,7 puntos y el Negativo +49,3 puntos (más de 15) | | | |
-| CP-27 | P | M | Sin avisos cuando no procede | Recargar la página (F5) y guardar solo E6 | Corpus | E6 no genera avisos y se muestra «No hay avisos de sesgo para los escenarios guardados.» | | | |
-| CP-28 | P | M | Aviso de representatividad y eliminación | (a) Comprobar el aviso fijo de representatividad. (b) Eliminar E4 con «Eliminar escenario» | Corpus | (a) Se ve el aviso azul de representatividad (15.874 reseñas de Steam, 2023–2024, modelo automático). (b) E4 desaparece de la tabla, la variación y los gráficos; «Base» no aparece en la lista de eliminables | | | |
+| CP-24 | P | A | Tabla de variación respecto al Base | Con los escenarios de CP-22 guardados, consultar «Variación respecto al escenario base» | Corpus | Una fila por escenario. Por ejemplo, E5: Δ Reseñas −93,7 %; Δ Positivo −2,7; Δ Neutro +0,8; Δ Negativo +1,9. E7: −8,0 %; +2,4; −2,4; 0,0 | | Superado | Variaciones respecto al Base correctas. |
+| CP-25 | P | A | Aviso de muestra pequeña | Escenario con palabra clave `refund`; guardarlo | Corpus | 93 reseñas y aviso «…solo tiene 93 reseñas (menos de 100)…» | | Superado | 93 resenas y aviso de muestra pequena. |
+| CP-26 | P | A | Aviso de variación grande | Escenario con palabra clave `crash`; guardarlo | Corpus | 301 reseñas; avisos de que el Positivo varía −43,7 puntos y el Negativo +49,3 puntos (más de 15) | | Superado | 301 resenas y avisos de variacion. |
+| CP-27 | P | M | Sin avisos cuando no procede | Recargar la página (F5) y guardar solo E6 | Corpus | E6 no genera avisos y se muestra «No hay avisos de sesgo para los escenarios guardados.» | | Superado | Sin avisos de sesgo en E6. |
+| CP-28 | P | M | Aviso de representatividad y eliminación | (a) Comprobar el aviso fijo de representatividad. (b) Eliminar E4 con «Eliminar escenario» | Corpus | (a) Se ve el aviso azul de representatividad (15.874 reseñas de Steam, 2023–2024, modelo automático). (b) E4 desaparece de la tabla, la variación y los gráficos; «Base» no aparece en la lista de eliminables | | Superado | Representatividad y eliminacion correctas. |
 
 ### 2.6 Reproducibilidad y exportación (RF-06, CA-06)
 
 | ID | Tipo | Prio. | Caso | Pasos | Datos | Resultado esperado | Estado previo | Resultado | Observaciones |
 |---|---|---|---|---|---|---|---|---|---|
-| CP-29 | P | A | Guardar la configuración en JSON | Guardar E5 y exportar su configuración | Corpus | Se descarga un JSON con los 4 parámetros, la semilla (42) y la versión de datos (`steam_v2_2026-11-28`) | Pendiente 3.6 | | |
-| CP-30 | P | A | Exportar resultados en CSV | Exportar la tabla comparativa | Corpus | Se descarga un CSV con una fila por escenario y los mismos valores que la tabla de la aplicación | Pendiente 3.6 | | |
-| CP-31 | P | A | Recargar y reproducir | Recargar la página, importar el JSON de CP-29 y ejecutar | Corpus y JSON de CP-29 | Resultados idénticos a E5: 1000 reseñas; 34,60 / 10,10 / 55,30 % | Pendiente 3.6 | | |
+| CP-29 | P | A | Guardar la configuración en JSON | Guardar E5 y exportar su configuración | Corpus | Se descarga un JSON con los 4 parámetros, la semilla (42) y la versión de datos (`steam_v2_2026-11-28`) | Pendiente 3.6 | Superado | Exportacion JSON correcta. |
+| CP-30 | P | A | Exportar resultados en CSV | Exportar la tabla comparativa | Corpus | Se descarga un CSV con una fila por escenario y los mismos valores que la tabla de la aplicación | Pendiente 3.6 | Superado | CSV con nueve escenarios y valores correctos. |
+| CP-31 | P | A | Recargar y reproducir | Recargar la página, importar el JSON de CP-29 y ejecutar | Corpus y JSON de CP-29 | Resultados idénticos a E5: 1000 reseñas; 34,60 / 10,10 / 55,30 % | Pendiente 3.6 | Superado | Reproduccion exacta de E5. |
 
 ### 2.7 Instalación (RNF-04, CA-07)
 
 | ID | Tipo | Prio. | Caso | Pasos | Datos | Resultado esperado | Estado previo | Resultado | Observaciones |
 |---|---|---|---|---|---|---|---|---|---|
-| CP-32 | P | A | Instalación limpia siguiendo el README | En un entorno virtual nuevo con Python 3.13, seguir solo el README: `pip install streamlit==1.68.0 pandas==3.1.1 numpy==2.5.5 matplotlib==3.11.2` (instalación ligera) y arrancar la aplicación | Repositorio recién clonado | La aplicación arranca y se cumple CP-01. Si lo ejecuta alguien que no ha desarrollado el código, sirve también para 5.1.3 | | | |
+| CP-32 | P | A | Instalación limpia siguiendo el README | En un entorno virtual nuevo con Python 3.13, seguir solo el README: `pip install streamlit==1.68.0 pandas==3.1.1 numpy==2.5.5 matplotlib==3.11.2` (instalación ligera) y arrancar la aplicación | Repositorio recién clonado | La aplicación arranca y se cumple CP-01. Si lo ejecuta alguien que no ha desarrollado el código, sirve también para 5.1.3 | | Superado | Instalacion limpia con Python 3.13.17. |
 
 ## 3. Datos de prueba (4.1.3)
 
@@ -195,7 +195,10 @@ Comportamiento actual comprobado al preparar el plan (11/12): `valido.csv` y `va
 
 | ID | Caso | Descripción | Gravedad (alta/media/baja) | Responsable | Estado | Resultado al repetir |
 |---|---|---|---|---|---|---|
-| INC-01 | | | | | | |
+| INC-01 | CP-05 | Archivos vacios y JSON incorrectos | Media | Eduardo | Cerrada | Superado |
+| INC-02 | CP-06 | Falta de validacion de columnas | Alta | Eduardo | Cerrada | Superado |
+| INC-03 | CP-07 | Fechas incorrectas sin validar | Media | Eduardo | Cerrada | Superado |
+| INC-04 | CP-14 | Error con caracteres especiales | Alta | Eduardo | Cerrada | Superado |
 
 Riesgos ya detectados al preparar el plan, para confirmar en el 4.2:
 - **CP-14:** una palabra clave con `(`, `[` o `+` en la barra lateral provoca un error de expresión regular y la aplicación se cae (comprobado el 11/12 con `(`: «Invalid regular expression: missing ): (»). Solución propuesta: añadir `regex=False` en `aplicar_filtros`, igual que en los escenarios. En el apartado de escenarios no pasa, porque ahí se busca con `regex=False`.

@@ -1,0 +1,7 @@
+id,fecha,idioma,fuente,appid,texto,recomendado,votos_utiles,horas_juego,early_access
+T001,2023-02-10,es,Hogwarts Legacy,990080,"Muy bueno, la ambientación es increíble",True,3,45.2,False
+T002,2023-03-15,es,Hogwarts Legacy,990080,Tiene un bug que me borró la partida,False,10,12.0,False
+T005,2023-12-31,es,Resident Evil 4,2050650,Bueno pero corto,True,0,15.0,False
+T007,2024-02-14,es,Satisfactory,526870,"Adictivo, horas y horas de juego",True,2,300.0,True
+T009,2024-07-07,es,Satisfactory,526870,El mejor juego de fábricas,True,1,500.0,True
+T011,2024-11-11,es,Resident Evil 4,2050650,No me gustó nada,False,0,2.0,False
