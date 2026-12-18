@@ -1,0 +1,3 @@
+id,fecha,idioma,fuente,appid,texto,recomendado,votos_utiles,horas_juego,early_access
+T002,2023-03-15,es,Hogwarts Legacy,990080,Tiene un bug que me borró la partida,False,10,12.0,False
+T008,2024-04-30,en,Satisfactory,526870,Too many bugs in the last update,False,4,150.0,True

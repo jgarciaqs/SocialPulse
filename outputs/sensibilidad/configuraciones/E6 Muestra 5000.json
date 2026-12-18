@@ -1,0 +1,16 @@
+{
+    "nombre": "E6 Muestra 5000",
+    "fecha_inicio": "2023-01-01",
+    "fecha_fin": "2024-12-04",
+    "palabras_clave": "",
+    "tamano_muestra": 5000,
+    "semilla": 42,
+    "umbral": 0.0,
+    "version_datos": "steam_v2_2026-11-28",
+    "resultados": {
+        "resenas": 5000,
+        "negativo": 32.82,
+        "neutro": 9.0,
+        "positivo": 58.18
+    }
+}

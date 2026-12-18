@@ -2,6 +2,7 @@
 import streamlit as st
 import pandas as pd
 import json
+import re
 # Importamos tu función de filtrado
 import sys
 import os
@@ -15,27 +16,115 @@ st.markdown("Usa la barra lateral para filtrar el corpus de reseñas.")
 
 # Tarea 3.2.1 - Carga de archivos CSV y JSON
 
-# Funcion que permite cargar archivos de distintos formatos
+
+# Funcion que permite cargar y validar archivos CSV y JSON
 def cargar_archivo(ruta):
 
     # Obtenemos la extension del archivo
     extension = os.path.splitext(ruta)[1].lower()
 
-    # Si el archivo es CSV, lo leemos con Pandas
-    if extension == ".csv":
-        datos = pd.read_csv(ruta, encoding="utf-8")
-
-    # Si el archivo es JSON, lo leemos con la libreria json
-    elif extension == ".json":
-        with open(ruta, "r", encoding="utf-8") as archivo:
-            datos = json.load(archivo)
-
-    # Si el formato no es compatible, mostramos un error
-    else:
+    # Comprobamos que el formato sea compatible
+    if extension != ".csv" and extension != ".json":
         raise ValueError("Formato de archivo no compatible")
 
-    # Devolvemos los datos que hemos leido
+    # Comprobamos que el archivo no este vacio
+    if os.path.getsize(ruta) == 0:
+        raise ValueError("El archivo esta vacio")
+
+    # Leemos el archivo segun su formato
+    try:
+
+        if extension == ".csv":
+            datos = pd.read_csv(ruta, encoding="utf-8")
+
+        elif extension == ".json":
+            with open(ruta, "r", encoding="utf-8") as archivo:
+                datos = json.load(archivo)
+
+    # Controlamos los errores de lectura
+    except pd.errors.EmptyDataError:
+        raise ValueError("El archivo CSV esta vacio") from None
+
+    except json.JSONDecodeError:
+        raise ValueError("El archivo JSON tiene un formato incorrecto") from None
+
+    # Comprobamos que el archivo contiene datos
+    if len(datos) == 0:
+        raise ValueError("El archivo no contiene datos")
+
+    # Los JSON de configuracion y metadatos son diccionarios
+    # y no tienen el mismo formato que las resenas
+    if isinstance(datos, dict):
+        return datos
+
+    # Creamos una tabla para poder comprobar las columnas
+    if isinstance(datos, list):
+        tabla = pd.DataFrame(datos)
+    else:
+        tabla = datos
+
+    # El archivo de sentimiento tiene sus propias columnas
+    if os.path.basename(ruta) == "sentimiento.csv":
+
+        columnas_obligatorias = [
+            "id",
+            "p_negativo",
+            "p_neutro",
+            "p_positivo",
+            "sentimiento",
+            "score"
+        ]
+
+    # Columnas obligatorias de los archivos de resenas
+    else:
+
+        columnas_obligatorias = [
+            "id",
+            "fecha",
+            "idioma",
+            "fuente",
+            "appid",
+            "texto",
+            "recomendado",
+            "votos_utiles",
+            "horas_juego",
+            "early_access"
+        ]
+
+    # Buscamos las columnas obligatorias que faltan
+    columnas_faltantes = []
+
+    for columna in columnas_obligatorias:
+
+        if columna not in tabla.columns:
+            columnas_faltantes.append(columna)
+
+    # Si falta alguna columna, mostramos un mensaje de error
+    if len(columnas_faltantes) > 0:
+        raise ValueError(
+            "Faltan columnas obligatorias: "
+            + ", ".join(columnas_faltantes)
+        )
+
+    # Comprobamos que las fechas de las resenas sean validas
+    if "fecha" in tabla.columns:
+
+        fechas = pd.to_datetime(
+            tabla["fecha"],
+            format="%Y-%m-%d",
+            errors="coerce"
+        )
+
+        fechas_incorrectas = fechas.isna().sum()
+
+        if fechas_incorrectas > 0:
+            raise ValueError(
+                f"Hay {fechas_incorrectas} filas con fechas no validas"
+            )
+
+    # Devolvemos los datos en su formato original
     return datos
+
 
 # Cargamos los datos y los guardamos en cache para
 # no tener que leer los archivos cada vez que cambia un filtro
@@ -145,17 +234,45 @@ lista_palabras = [p.strip() for p in palabras_input.split(",")] if palabras_inpu
 # --- APLICAR LOS FILTROS ---
 # Para no guardar un CSV cada vez que el usuario mueve un filtro, 
 # llamamos a la lógica de filtrado directamente aquí en memoria
+
 def aplicar_filtros(df, f_inicio, f_fin, idiomas, fuentes, palabras):
+
+    # Filtramos las resenas por el rango de fechas
     df_f = df[(df['fecha'].dt.date >= f_inicio) & (df['fecha'].dt.date <= f_fin)]
+
+    # Filtramos por los idiomas seleccionados
     if idiomas:
         df_f = df_f[df_f['idioma'].isin(idiomas)]
+
+    # Filtramos por los juegos seleccionados
     if fuentes:
-        patron_f = '|'.join(fuentes)
-        df_f = df_f[df_f['fuente'].str.contains(patron_f, case=False, na=False)]
+        df_f = df_f[df_f['fuente'].isin(fuentes)]
+
+    # Filtramos por las palabras clave
     if palabras:
-        patron_p = '|'.join(palabras)
-        df_f = df_f[df_f['texto'].str.contains(patron_p, case=False, na=False)]
+
+        palabras_validas = []
+
+        # Evitamos errores con caracteres especiales
+        for palabra in palabras:
+
+            palabra = palabra.strip()
+
+            if palabra != "":
+                palabras_validas.append(re.escape(palabra))
+
+        if len(palabras_validas) > 0:
+
+            patron_p = '|'.join(palabras_validas)
+
+            df_f = df_f[df_f['texto'].str.contains(
+                patron_p,
+                case=False,
+                na=False
+            )]
+
     return df_f
+
 
 # Solo ejecutamos si el rango de fechas tiene inicio y fin
 if len(rango_fechas) == 2:
