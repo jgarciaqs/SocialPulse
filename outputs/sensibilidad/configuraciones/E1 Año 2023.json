@@ -1,0 +1,16 @@
+{
+    "nombre": "E1 Año 2023",
+    "fecha_inicio": "2023-01-01",
+    "fecha_fin": "2023-12-31",
+    "palabras_clave": "",
+    "tamano_muestra": 15874,
+    "semilla": 42,
+    "umbral": 0.0,
+    "version_datos": "steam_v2_2026-11-28",
+    "resultados": {
+        "resenas": 7897,
+        "negativo": 28.87,
+        "neutro": 9.28,
+        "positivo": 61.85
+    }
+}

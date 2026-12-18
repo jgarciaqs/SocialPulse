@@ -1,0 +1,16 @@
+{
+    "nombre": "Base",
+    "fecha_inicio": "2023-01-01",
+    "fecha_fin": "2024-12-04",
+    "palabras_clave": "",
+    "tamano_muestra": 15874,
+    "semilla": 42,
+    "umbral": 0.0,
+    "version_datos": "steam_v2_2026-11-28",
+    "resultados": {
+        "resenas": 15874,
+        "negativo": 32.75,
+        "neutro": 9.3,
+        "positivo": 57.95
+    }
+}

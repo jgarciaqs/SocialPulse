@@ -1,0 +1,16 @@
+{
+    "nombre": "E8 Umbral 090",
+    "fecha_inicio": "2023-01-01",
+    "fecha_fin": "2024-12-04",
+    "palabras_clave": "",
+    "tamano_muestra": 15874,
+    "semilla": 42,
+    "umbral": 0.9,
+    "version_datos": "steam_v2_2026-11-28",
+    "resultados": {
+        "resenas": 4870,
+        "negativo": 36.92,
+        "neutro": 0.02,
+        "positivo": 63.06
+    }
+}

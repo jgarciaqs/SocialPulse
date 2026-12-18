@@ -1,0 +1,16 @@
+{
+    "nombre": "E7 Umbral 045",
+    "fecha_inicio": "2023-01-01",
+    "fecha_fin": "2024-12-04",
+    "palabras_clave": "",
+    "tamano_muestra": 15874,
+    "semilla": 42,
+    "umbral": 0.45,
+    "version_datos": "steam_v2_2026-11-28",
+    "resultados": {
+        "resenas": 14602,
+        "negativo": 32.8,
+        "neutro": 6.88,
+        "positivo": 60.31
+    }
+}
