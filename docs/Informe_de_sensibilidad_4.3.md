@@ -1,8 +1,8 @@
 # SocialPulse - Informe de análisis de sensibilidad (4.3)
 
-**Equipo:** 4  
-**Elaborado por:** Eduardo Casillas Dávila  
-**Fecha:** 18/12/2026  
+**Equipo:** 4<br>
+**Elaborado por:** Eduardo Casillas Dávila<br>
+**Fecha:** 18/12/2026<br>
 **Versión de los datos:** steam_v2_2026-11-28
 
 ## 1. Introducción

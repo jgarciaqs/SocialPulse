@@ -1,9 +1,9 @@
 # SocialPulse – Reporte de pruebas funcionales (4.2)
 
-**Equipo:** 4  
-**Autor:** Eduardo Casillas Dávila  
-**Fecha de ejecución:** 18/12/2026  
-**Versión del dataset:** steam_v2_2026-11-28  
+**Equipo:** 4<br>
+**Autor:** Eduardo Casillas Dávila<br>
+**Fecha de ejecución:** 18/12/2026<br>
+**Versión del dataset:** steam_v2_2026-11-28<br>
 **Commit de las correcciones:** 0d98dc8
 
 ## 1. Introducción
