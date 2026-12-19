@@ -91,8 +91,6 @@ Las cuatro incidencias se han solucionado correctamente.
 
 Se cumple el requisito cuantitativo CA-05, ya que se han ejecutado más de 20 casos y se ha superado el 90 % del total de pruebas previstas.
 
-Queda pendiente completar las evidencias de CP-17 y CP-32 para poder acreditar la superación de los 32 casos.
-
 ## 6. Evidencias
 
 Para realizar las comprobaciones hemos utilizado:

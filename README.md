@@ -11,6 +11,7 @@ Es el Producto Mínimo Viable (PMV) del equipo 4 de la asignatura Gestión de Pr
 - **Indicadores:** distribución del sentimiento (positivo, neutro, negativo) y volumen de publicaciones por día, semana o mes.
 - **Escenarios:** se definen escenarios cambiando cuatro variables (ventana temporal, palabras clave, tamaño de la muestra y umbral de confianza del sentimiento) con una semilla fija, y se comparan con el escenario base en tablas y gráficos.
 - **Variación y avisos de sesgo:** para cada escenario se calcula la variación respecto al base y se avisa cuando la muestra es pequeña o el sentimiento cambia mucho.
+- **Reproducibilidad:** la configuración de cada escenario se descarga en JSON y los resultados en CSV; al recargar un JSON se reproduce el escenario y se comprueba que da lo mismo.
 
 ## Requisitos
 
@@ -43,6 +44,43 @@ python -m streamlit run app/streamlite.py
 
 Se abre la aplicación en el navegador (por defecto en http://localhost:8501).
 
+## Manual de uso
+
+La pantalla tiene cuatro partes que se usan de arriba abajo.
+
+### 1. Consultar el dataset
+Al arrancar, la aplicación carga las 15.874 reseñas y muestra el mensaje «Dataset cargado correctamente». En el desplegable **Información del dataset** se ven las estadísticas (registros por idioma y por juego, versión de los datos) y los metadatos del modelo de sentimiento.
+
+### 2. Filtrar las reseñas (barra lateral)
+- **Rango de fechas:** elige la fecha de inicio y la de fin (hay que marcar las dos).
+- **Idiomas** y **Fuentes (Juegos):** deja marcados solo los que quieras analizar.
+- **Palabras clave:** escribe una o varias separadas por comas (por ejemplo `bug, crash`). No distingue mayúsculas y admite caracteres especiales.
+
+Debajo se actualizan al momento el número de reseñas («Mostrando N reseñas de un total de 15874»), una muestra de las reseñas filtradas, la **distribución del sentimiento** y el **volumen de publicaciones** por día, semana o mes. Si ningún registro cumple los filtros, aparece un aviso.
+
+### 3. Crear y comparar escenarios
+1. En **Análisis de escenarios**, cambia una o varias de las cuatro variables: ventana temporal, palabras clave, tamaño de la muestra (con semilla fija 42) y umbral de confianza del sentimiento. Se muestra el resultado del escenario.
+2. En **Comparación de escenarios**, ponle un nombre y pulsa **Guardar escenario**. El escenario **Base** (todo el dataset) se crea solo.
+3. Con varios escenarios guardados se muestran la **tabla comparativa**, los gráficos de sentimiento y de número de publicaciones, la **variación respecto al escenario base** y los **avisos de sesgo** (muestras de menos de 100 reseñas o cambios de más de 15 puntos).
+4. Con **Eliminar escenario** se quita un escenario de la comparación.
+
+### 4. Exportar y reproducir
+- **Descargar configuración JSON:** guarda los parámetros de un escenario, su semilla y la versión de los datos.
+- **Descargar resultados CSV:** guarda la tabla comparativa (separador punto y coma, listo para Excel).
+- **Recargar configuración:** sube un JSON descargado antes y pulsa **Reproducir escenario**. La aplicación vuelve a calcularlo y compara los resultados originales con los nuevos; si coinciden, lo indica con un mensaje verde.
+
+Los 8 escenarios del análisis de sensibilidad están en `outputs/sensibilidad/configuraciones/` y se pueden reproducir así.
+
+### Arquitectura
+La aplicación sigue tres capas: **datos** (`dataset/`, CSV y JSON con versión fija), **lógica** (carga y validación, filtrado, indicadores, escenarios y exportación, en `app/streamlite.py` y `scripts/`) y **presentación** (interfaz de Streamlit). El diagrama está en [docs/Diagrama_arquitectura_SocialPulse.png](docs/Diagrama_arquitectura_SocialPulse.png) y la explicación en la actividad 3.1.4 de [docs/Documentacion_Actividades.md](docs/Documentacion_Actividades.md).
+
+## Pruebas
+
+- Plan de pruebas (32 casos): [docs/Plan_de_pruebas_4.1.md](docs/Plan_de_pruebas_4.1.md).
+- Resultados: [docs/Reporte_de_pruebas_4.2.md](docs/Reporte_de_pruebas_4.2.md).
+- Prueba de la importación con los archivos de `tests/datos/`: `python tests/probar_importacion.py`.
+- Análisis de sensibilidad: [docs/Informe_de_sensibilidad_4.3.md](docs/Informe_de_sensibilidad_4.3.md).
+
 ## Estructura del repositorio
 
 ```
@@ -57,9 +95,8 @@ SocialPulse/
 │   ├── filtrado/filtrar.py     Filtrado por consola
 │   └── sentimiento/            Preparación del corpus, análisis y gráfico de sentimiento
 ├── ejecutables/                Ejecutables .bat y .ps1 para lanzar los scripts sin usar la terminal
-├── outputs/                    Resultados generados por los scripts
-├── src/socialpulse/            Código modular (en preparación)
-├── tests/                      Pruebas (en preparación)
+├── outputs/                    Resultados generados (filtrado, sentimiento, validación y sensibilidad)
+├── tests/                      Datos de prueba y script de pruebas de importación
 ├── docs/                       Documentación del proyecto (actividades, cronograma, RACI, alcance)
 ├── FUENTES_DATASET.md          Procedencia de los datos y del modelo
 └── requirements.txt            Dependencias con versiones fijadas
@@ -99,7 +136,7 @@ Modelo de sentimiento:
 
 - Los datos son una muestra de reseñas de Steam: no representan a todos los jugadores ni a otras plataformas.
 - El modelo de sentimiento se entrenó con tuits, no con reseñas de juegos, y puede fallar con la ironía y los memes. Además es más negativo que la recomendación de Steam (58,0 % de reseñas positivas frente a un 81,9 % de recomendadas).
-- Los escenarios se guardan solo durante la sesión de Streamlit.
+- Los escenarios se guardan durante la sesión de Streamlit; para conservarlos hay que descargar su configuración JSON y volver a cargarla.
 
 ## Equipo
 
@@ -108,7 +145,7 @@ Equipo 4 · Gestión de Proyectos TIC · Universidad de Extremadura
 - Javier García Arias
 - Eduardo Casillas Dávila
 - Ángel Luis Rodríguez Conejo
-- Guillermo
+- Guillermo Díaz Palacios
 - Marcos Arroyo González de la Aleja
 
 La documentación de lo que ha hecho cada miembro está en [docs/Documentacion_Actividades.md](docs/Documentacion_Actividades.md).

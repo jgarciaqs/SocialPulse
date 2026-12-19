@@ -23,7 +23,7 @@ Se ha definido una estructura de carpetas modular para separar responsabilidades
 
 - `app/`: Contiene el punto de entrada de la aplicación Streamlit.
 
-- `src/socialpulse/`: Código fuente modularizado (data, metrics, visualization, scenarios, ui).
+- `src/socialpulse/`: Se reservó para modularizar el código (data, metrics, scenarios, ui). Para el PMV la lógica se ha mantenido en `app/streamlite.py` y `scripts/`, así que la carpeta, que solo contenía archivos vacíos, se eliminó antes de la entrega.
 
 - `dataset/`: Archivos de datos de entrada (CSV, JSON).
 
@@ -183,7 +183,7 @@ Palabras clave: Se utiliza `.str.contains()` con expresiones regulares para busc
 
 En la interfaz, esto se representa con menús desplegables (`st.multiselect`) y un campo de texto abierto (`st.text_input`). Al aplicar estos filtros, se ha validado que la tabla resultante solo contiene los registros que cumplen con los criterios léxicos y de categoría especificados.
 
-### Actividad 3.3.3 - 
+### Actividad 3.3.3 - Integración de los filtros en la interfaz
 
 Se ha integrado el motor de filtrado dentro del archivo principal de la aplicación (`app/streamlite.py`), conectando la lógica de Pandas con el frontend de Streamlit.
 
